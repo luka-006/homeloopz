@@ -61,7 +61,7 @@ function start() {
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const BANDS = [
     { key: 'black', name: 'X-Heavy', level: 5, color: '#1d1d20', give: 0.26 },
-    { key: 'red', name: 'Heavy', level: 4, color: '#e3241c', give: 0.4 },
+    { key: 'red', name: 'Heavy', level: 4, color: '#e3352a', give: 0.4 },
     { key: 'yellow', name: 'Medium', level: 3, color: '#f6d01f', give: 0.58 },
     { key: 'blue', name: 'Light', level: 2, color: '#1f3fb4', give: 0.78 },
     { key: 'green', name: 'X-Light', level: 1, color: '#3bbf3a', give: 1.0 }
@@ -101,7 +101,7 @@ function start() {
   const bandMats = BANDS.map(b => bandMaterial(b));
   const plainRed = bandMaterial(BANDS[1], true);
   const black = new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-  const redRubber = new THREE.MeshPhysicalMaterial({ color: 0xd5311f, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
+  const redRubber = new THREE.MeshPhysicalMaterial({ color: 0xe3352a, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.28 });
   const orange = new THREE.MeshPhysicalMaterial({ color: 0xf0591f, roughness: 0.45, clearcoat: 0.3 });
   const fabric = new THREE.MeshPhysicalMaterial({ color: 0x0f0f11, roughness: 0.68, sheen: 0.8, sheenColor: new THREE.Color(0x4a4a52), sheenRoughness: 0.38, envMapIntensity: 0.7 });
@@ -501,6 +501,7 @@ function start() {
 
   /* ================= poses ================= */
   const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
+  const Z_AXIS = new THREE.Vector3(0, 0, 1);
   const pose = (x, y, z, s, q, p, shape) => ({ x, y, z, s, q, p, shape });
   function blend(A, B, t) {
     if (t <= 0) return A; if (t >= 1) return B;
@@ -552,7 +553,7 @@ function start() {
   function kitPose(a, R) {
     const st = R.stage, fit = Math.min(st.width * 0.84 / (a.kbw || 10), st.height * 0.82 / (a.kbh || 7));
     const s = fit;
-    const q = tmpQ.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -a.kr.x).clone();
+    const q = tmpQ.setFromAxisAngle(Z_AXIS, -a.kr.x).clone();
     const p = clamp01(a.pres.x) * kitVisible.x;
     const z = a.kind === 'band' ? 4 : a.id.startsWith('bag') ? 10 : 18;
     return pose(st.left + st.width / 2 + a.kx.x * s, st.top + st.height / 2 + a.ky.x * s, z, s * Math.max(0, a.pres.x > 1 ? a.pres.x : 1), q, p, a.kind === 'band' ? FLAT_SHAPE : null);
@@ -592,6 +593,7 @@ function start() {
   let camKey = '', lastPh = '';
   function frame(now) {
     raf = 0;
+    if (document.hidden) { last = 0; return; }
     const t0 = performance.now();
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     time += dt;
@@ -724,7 +726,21 @@ function start() {
     request();
   }
 
-  function request() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+  /* Pause the loop when the 3D sections are off screen, and when the tab is hidden. */
+  function sceneActive() {
+    if (flights) return true;
+    const vh = innerHeight, pad = 360;
+    const near = (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.bottom > -pad && r.top < vh + pad;
+    };
+    return near(heroEl) || near(els.stage) || near(els.box) || near(els.track);
+  }
+  function request() {
+    if (raf || document.hidden || !sceneActive()) return;
+    raf = requestAnimationFrame(frame);
+  }
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', () => { renderer.setPixelRatio(dprCap()); renderer.setSize(innerWidth, innerHeight, false); camKey = ''; maskKey = ''; request(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
@@ -766,6 +782,16 @@ function start() {
   HL.has3d = true;
   if (HL.rebuildGallery) HL.rebuildGallery();
   HL.refresh && HL.refresh();
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    root.classList.remove('has-3d');
+    root.classList.add('no-3d');
+    HL.has3d = false;
+    if (HL.rebuildGallery) HL.rebuildGallery();
+    if (HL.refresh) HL.refresh();
+  });
   if (root.classList.contains('is-loaded')) beginIntro(); else HL.on('loaded', beginIntro);
   request();
 

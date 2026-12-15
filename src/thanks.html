@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order received | Home Loopz</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="Your Home Loopz order is in. Check your email for a tracking link.">
+<link rel="canonical" href="{{SITE_URL}}/thanks.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Home Loopz">
+<meta property="og:title" content="Order received | Home Loopz">
+<meta property="og:description" content="Your Home Loopz order is in. Check your email for a tracking link.">
+<meta property="og:url" content="{{SITE_URL}}/thanks.html">
+<meta property="og:image" content="{{SITE_URL}}/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*@FONTS@*/
+/*@BASE@*/
+</style>
+</head>
+<body>
+<!--@HEADER@-->
+<main id="main">
+  <div class="thanks-hero">
+    <div class="wrap">
+      <svg class="thanks-loop" viewBox="0 0 200 100" fill="none" aria-hidden="true">
+        <path pathLength="1" stroke="#e3352a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M100 50C100 50 80 16 50 16C20 16 8 36 8 50C8 64 20 84 50 84C80 84 100 50 100 50C100 50 120 16 150 16C180 16 192 36 192 50C192 64 180 84 150 84C120 84 100 50 100 50"/>
+      </svg>
+      <div class="thanks-copy">
+        <h1>Order received</h1>
+        <p class="lede">Check your email for tracking.</p>
+      </div>
+    </div>
+  </div>
+  <!-- Hooks for api/session.js. This page does not fetch. session_id from the query string is copied onto data-session-id only. Fill the slots from the session response. -->
+  <div class="thanks-card">
+    <div class="wrap legal-inner">
+      <section id="thanksRoot" data-session-id="" data-thanks="order" aria-label="Order summary">
+        <h2>Your order</h2>
+        <dl class="thanks-dl">
+          <div><dt>Order number</dt><dd id="thanksNumber" data-order-number></dd></div>
+          <div><dt>Email</dt><dd id="thanksEmail" data-order-email></dd></div>
+          <div><dt>Total</dt><dd id="thanksTotal" data-order-total></dd></div>
+        </dl>
+        <ul id="thanksItems" data-order-items></ul>
+        <a class="btn btn-primary" href="/">Back to the shop</a>
+      </section>
+    </div>
+  </div>
+</main>
+<!--@FOOTER@-->
+<script>
+/*@NAVJS@*/
+</script>
+<script>
+(function () {
+  var root = document.getElementById("thanksRoot");
+  if (!root) return;
+  var id = "";
+  try { id = new URLSearchParams(location.search).get("session_id") || ""; } catch (e) { id = ""; }
+  root.setAttribute("data-session-id", id);
+})();
+</script>
+</body>
+</html>

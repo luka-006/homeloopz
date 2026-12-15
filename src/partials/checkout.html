@@ -1,0 +1,52 @@
+<div id="checkoutPanel" class="co" role="dialog" aria-modal="true" aria-labelledby="coTitle" aria-hidden="true" hidden tabindex="-1">
+  <button type="button" class="co-backdrop" data-co-close tabindex="-1" aria-label="Close checkout"></button>
+  <div class="co-sheet">
+    <div class="co-grab" aria-hidden="true"></div>
+    <div class="co-bar">
+      <h2 id="coTitle">Checkout</h2>
+      <button type="button" class="co-x" id="coClose" data-co-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="sr-only" id="coStatus" role="status" aria-live="polite"></p>
+    <div class="co-summary">
+      <h3 class="sr-only">Order summary</h3>
+      <ul class="co-lines" id="coLines"></ul>
+      <div class="co-row"><span>Shipping</span><span>Free</span></div>
+      <div class="co-total"><span>Total</span><span id="coTotal">$0.00</span></div>
+    </div>
+    <div class="co-pay">
+      <div class="co-fields" id="coFields">
+        <div class="co-field">
+          <p class="co-label" id="labelExpress">Express checkout</p>
+          <div class="co-slot">
+            <div class="co-skel" aria-hidden="true"></div>
+            <div id="express-checkout"></div>
+          </div>
+        </div>
+        <div class="co-field">
+          <p class="co-label" id="labelAddress">Shipping address</p>
+          <div class="co-slot co-slot-addr">
+            <div class="co-skel" aria-hidden="true"></div>
+            <div id="address-element"></div>
+          </div>
+        </div>
+        <div class="co-field">
+          <p class="co-label" id="labelPayment">Payment</p>
+          <div class="co-slot co-slot-pay">
+            <div class="co-skel" aria-hidden="true"></div>
+            <div id="payment-element"></div>
+          </div>
+        </div>
+      </div>
+      <p class="co-error" id="coError" role="alert" tabindex="-1" hidden></p>
+      <button type="button" class="btn btn-primary btn-block" id="payBtn">Pay</button>
+      <p class="co-fine">US addresses only. Free shipping from our US warehouse.</p>
+    </div>
+    <div class="co-done">
+      <p class="co-done-title">Order received</p>
+      <p>Check your email for tracking.</p>
+      <button type="button" class="btn btn-primary btn-block" id="coDoneBtn">Keep shopping</button>
+    </div>
+  </div>
+</div>

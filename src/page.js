@@ -224,7 +224,7 @@ var CATALOG = {
       var b = document.createElement("button");
       b.type = "button"; b.dataset.key = it.key; b.setAttribute("aria-label", it.alt);
       b.innerHTML = it.key === "3d"
-        ? '<span class="thumb-3d" aria-hidden="true"><span class="mini-strip"><i style="--c:#1d1d20"></i><i style="--c:#e3241c"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></span><b>3D</b></span>'
+        ? '<span class="thumb-3d" aria-hidden="true"><span class="mini-strip"><i style="--c:#1d1d20"></i><i style="--c:#e3352a"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></span><b>' + (HL.has3d ? "3D" : "Bands") + '</b></span>'
         : '<img src="' + (IMG[it.key] || "") + '" alt="">';
       b.addEventListener("click", function () { show(it, true); });
       thumbsEl.appendChild(b);
@@ -275,6 +275,7 @@ var CATALOG = {
     var hasGrip = cart.some(function (l) { return l.components.some(function (c) { return c.product === "grip"; }); });
     return !hasGrip;
   }
+  var paintCheckout = function () {};
   function renderCart(newKey) {
     list.innerHTML = "";
     cart.forEach(function (item, idx) {
@@ -300,6 +301,8 @@ var CATALOG = {
     var products = {};
     cart.forEach(function (l) { l.components.forEach(function (c) { products[c.sku] = 1; }); });
     document.getElementById("cartPackages").hidden = Object.keys(products).length < 2;
+    paintCheckout();
+    if (!cart.length && HL.checkout && HL.checkout.state !== "cart") HL.checkout.setState("cart");
   }
   function addLine(line) {
     var k = lineKey(line), found = cart.filter(function (l) { return lineKey(l) === k; })[0];
@@ -330,31 +333,169 @@ var CATALOG = {
     document.getElementById("cartStatus").textContent = "Added a hand grip to your cart";
     pixel("AddToCart", { value: addon.price, content_ids: [addon.id], content_name: addon.label, content_type: "product", num_items: 1 });
   });
+  /* Checkout panel. Design only: no Stripe and no payment request.
+     Owner hooks:
+       HL.checkout.setState("cart" | "details" | "paying" | "done")
+       HL.checkout.showError("plain message")
+       HL.on("pay", function (order) { order.items, order.total, order.currency })
+     Empty mounts for Stripe Elements: #express-checkout, #address-element, #payment-element.
+     HL.cartForCheckout() is the line payload. InitiateCheckout still fires when Check out opens the panel. */
   var checkoutBtn = document.getElementById("checkout"), checkoutNote = document.getElementById("checkoutNote");
-  function checkoutError(msg) {
-    checkoutBtn.removeAttribute("aria-busy"); checkoutBtn.disabled = false; checkoutBtn.textContent = "Check out";
-    checkoutNote.textContent = msg; checkoutNote.hidden = false;
+  var panel = document.getElementById("checkoutPanel");
+  var coLines = document.getElementById("coLines"), coTotal = document.getElementById("coTotal");
+  var coError = document.getElementById("coError"), coStatus = document.getElementById("coStatus");
+  var payBtn = document.getElementById("payBtn"), coTitle = document.getElementById("coTitle");
+  var fields = document.getElementById("coFields");
+  var coState = "cart", lastFocus = null, closeTimer = 0;
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
   }
-  checkoutBtn.addEventListener("click", function () {
-    if (!cart.length || checkoutBtn.disabled) return;
-    checkoutNote.hidden = true;
-    checkoutBtn.disabled = true; checkoutBtn.setAttribute("aria-busy", "true"); checkoutBtn.textContent = "Opening checkout";
-    var items = cart.map(function (l) { return { type: l.type, id: l.id, rope: l.rope || "", qty: l.qty, unitPrice: l.price }; });
-    var value = cart.reduce(function (n, l) { return n + l.price * l.qty; }, 0);
-    pixel("InitiateCheckout", { value: Math.round(value * 100) / 100, num_items: cartCount(), content_ids: cart.map(function (l) { return l.id; }), content_type: "product" });
-    fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: items }) })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (res) {
-        if (res.ok && res.j.url) { location.href = res.j.url; return; }
-        checkoutError(res.j.error || "Checkout didn't open. Please try again.");
-      })
-      .catch(function () { checkoutError("Checkout didn't open. Check your connection and try again."); });
-  });
-  /* back from Stripe with the browser's back button: make the button usable again */
-  window.addEventListener("pageshow", function (e) { if (e.persisted) checkoutError(""); checkoutNote.hidden = true; });
+  function cartTotal() {
+    return Math.round(cart.reduce(function (n, i) { return n + i.price * i.qty; }, 0) * 100) / 100;
+  }
+  paintCheckout = function () {
+    if (!coLines) return;
+    coLines.innerHTML = "";
+    cart.forEach(function (item) {
+      var li = document.createElement("li");
+      li.className = "co-line";
+      var img = IMG[item.img] ? '<img src="' + esc(IMG[item.img]) + '" alt="">' : "<span></span>";
+      li.innerHTML = img +
+        '<span><span class="co-name">' + esc(item.title) + "</span>" +
+        '<span class="co-meta">' + esc(item.meta) + (item.qty > 1 ? ", x " + item.qty : "") + "</span></span>" +
+        '<span class="co-price">' + money(item.price * item.qty) + "</span>";
+      coLines.appendChild(li);
+    });
+    if (coTotal) coTotal.textContent = money(cartTotal());
+    if (payBtn && coState === "details") payBtn.textContent = "Pay " + money(cartTotal());
+  };
+  function setInert(on) {
+    ["siteHead", "main"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.inert = on;
+    });
+    var foot = document.querySelector(".foot"), barEl = document.querySelector(".buybar");
+    if (foot) foot.inert = on;
+    if (barEl) barEl.inert = on;
+  }
+  function focusables() {
+    return Array.prototype.filter.call(panel.querySelectorAll("button, a[href], input, select, textarea"), function (el) {
+      if (el.disabled || el.hidden || el.tabIndex < 0) return false;
+      return el.getClientRects().length > 0;
+    });
+  }
+  function openPanel() {
+    clearTimeout(closeTimer);
+    if (!panel.hidden && panel.classList.contains("is-in")) return;
+    lastFocus = document.activeElement;
+    panel.hidden = false;
+    panel.setAttribute("aria-hidden", "false");
+    document.documentElement.classList.add("co-open");
+    setInert(true);
+    if (reduced()) panel.classList.add("is-in");
+    else requestAnimationFrame(function () { requestAnimationFrame(function () { panel.classList.add("is-in"); }); });
+  }
+  function closePanel() {
+    panel.classList.remove("is-in");
+    document.documentElement.classList.remove("co-open");
+    setInert(false);
+    clearTimeout(closeTimer);
+    var done = function () {
+      panel.hidden = true;
+      panel.setAttribute("aria-hidden", "true");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    };
+    if (reduced()) done();
+    else closeTimer = setTimeout(done, 320);
+  }
   HL.cartForCheckout = function () {
     return cart.map(function (l) { return { line: l.id, title: l.title, qty: l.qty, unitPrice: l.price, components: l.components.map(function (c) { return Object.assign({}, c, { qty: c.qty * l.qty }); }) }; });
   };
+  HL.checkout = {
+    get state() { return coState; },
+    setState: function (next) {
+      if (next !== "cart" && next !== "details" && next !== "paying" && next !== "done") return;
+      if (next !== "cart" && !cart.length) next = "cart";
+      if (next === coState && next !== "details") return;
+      var prev = coState;
+      coState = next;
+      panel.setAttribute("data-state", next);
+      panel.setAttribute("aria-busy", next === "paying" ? "true" : "false");
+      if (checkoutBtn) checkoutBtn.setAttribute("aria-expanded", next === "cart" ? "false" : "true");
+      if (coTitle) coTitle.textContent = "Checkout";
+      if (next === "paying" || next === "cart" || next === "done") {
+        coError.textContent = "";
+        coError.hidden = true;
+      }
+      if (fields) fields.inert = next === "paying";
+      if (next === "paying") {
+        payBtn.disabled = true;
+        payBtn.setAttribute("aria-busy", "true");
+        payBtn.textContent = "Paying";
+        coStatus.textContent = "Payment in progress";
+      } else if (next === "done") {
+        coStatus.textContent = "Order received. Check your email for tracking.";
+      } else if (next === "details") {
+        payBtn.disabled = !cart.length;
+        payBtn.removeAttribute("aria-busy");
+        payBtn.textContent = "Pay " + money(cartTotal());
+        coStatus.textContent = "";
+      } else {
+        payBtn.disabled = false;
+        payBtn.removeAttribute("aria-busy");
+        payBtn.textContent = "Pay";
+        coStatus.textContent = "";
+      }
+      if (next === "cart") closePanel();
+      else {
+        openPanel();
+        paintCheckout();
+        if (next === "done") document.getElementById("coDoneBtn").focus();
+        else if (prev === "cart") panel.focus();
+        else if (next === "details" && !coError.hidden) payBtn.focus();
+      }
+    },
+    showError: function (msg) {
+      var text = msg ? String(msg) : "";
+      coError.textContent = text;
+      coError.hidden = !text;
+      if (!text) return;
+      if (coState === "paying" || coState === "done") HL.checkout.setState("details");
+      else if (payBtn) payBtn.focus();
+    }
+  };
+  checkoutBtn.addEventListener("click", function () {
+    if (!cart.length) return;
+    checkoutNote.hidden = true;
+    pixel("InitiateCheckout", { value: cartTotal(), num_items: cartCount(), content_ids: cart.map(function (l) { return l.id; }), content_type: "product" });
+    HL.checkout.setState("details");
+  });
+  payBtn.addEventListener("click", function () {
+    if (payBtn.disabled || coState === "paying" || !cart.length) return;
+    HL.emit("pay", { items: HL.cartForCheckout(), currency: CATALOG.currency, total: cartTotal() });
+    if (coState === "details") HL.checkout.setState("paying");
+  });
+  document.getElementById("coDoneBtn").addEventListener("click", function () { HL.checkout.setState("cart"); });
+  panel.addEventListener("click", function (e) {
+    if (e.target.closest("[data-co-close]")) HL.checkout.setState("cart");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (panel.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      HL.checkout.setState("cart");
+      return;
+    }
+    if (e.key !== "Tab") return;
+    var list = focusables();
+    if (!list.length) { e.preventDefault(); return; }
+    var first = list[0], last = list[list.length - 1], active = document.activeElement;
+    if (e.shiftKey && (active === first || active === panel || !panel.contains(active))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (active === last || active === panel || !panel.contains(active))) { e.preventDefault(); first.focus(); }
+  });
 
   function inView(el) { var r = el.getBoundingClientRect(); return r.top >= 0 && r.top < window.innerHeight * 0.7; }
   function showCart() {
@@ -406,18 +547,27 @@ var CATALOG = {
 
   /* Sticky mobile buy bar: hidden while the main Add to cart button is on screen */
   var bar = document.querySelector(".buybar"), buyBtn = document.getElementById("addToCart");
-  if (bar && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { en.forEach(function (e) { bar.classList.toggle("is-hidden", e.isIntersecting); }); }, { threshold: 0.1 }).observe(buyBtn);
+  if (bar && buyBtn && "IntersectionObserver" in window) {
+    var addOn = false, cartOn = false, kitsOn = false;
+    function syncBar() {
+      bar.classList.toggle("is-hidden", addOn || cartOn || kitsOn || document.documentElement.classList.contains("co-open"));
+    }
+    new IntersectionObserver(function (en) {
+      en.forEach(function (e) { addOn = e.isIntersecting; });
+      syncBar();
+    }, { threshold: 0.1 }).observe(buyBtn);
+    new IntersectionObserver(function (en) {
+      en.forEach(function (e) { cartOn = e.isIntersecting; });
+      syncBar();
+    }, { threshold: 0.15 }).observe(cartEl);
+    var kitsField = document.getElementById("kits");
+    if (kitsField) {
+      new IntersectionObserver(function (en) {
+        en.forEach(function (e) { kitsOn = e.isIntersecting; });
+        syncBar();
+      }, { threshold: 0.2 }).observe(kitsField);
+    }
   }
-
-  /* ---------- Mobile menu: expands in place inside the header ---------- */
-  var menuBtn = document.querySelector(".menu-btn"), nav = document.getElementById("mainNav");
-  menuBtn.addEventListener("click", function () {
-    var open = menuBtn.getAttribute("aria-expanded") === "true";
-    menuBtn.setAttribute("aria-expanded", open ? "false" : "true");
-    nav.classList.toggle("is-open", !open);
-  });
-  nav.addEventListener("click", function (e) { if (e.target.closest("a")) { menuBtn.setAttribute("aria-expanded", "false"); nav.classList.remove("is-open"); } });
 
   /* ---------- FAQ: elastic open and close ---------- */
   document.querySelectorAll(".faq-item").forEach(function (item) {
@@ -474,7 +624,7 @@ var CATALOG = {
   /* Fallback ladder (SVG) for In the box */
   var rungs = Array.prototype.map.call(document.querySelectorAll(".rung"), function (li) {
     var ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
-    var col = { green: "#3bbf3a", blue: "#1f3fb4", yellow: "#f6d01f", red: "#e3241c", black: "#1d1d20" }[li.dataset.band];
+    var col = { green: "#3bbf3a", blue: "#1f3fb4", yellow: "#f6d01f", red: "#e3352a", black: "#1d1d20" }[li.dataset.band];
     p.setAttribute("fill", col); p.setAttribute("fill-rule", "evenodd"); svg.appendChild(p);
     li.querySelector(".rung-track").appendChild(svg);
     return { li: li, svg: svg, p: p, reach: parseFloat(li.dataset.reach) };
@@ -593,9 +743,8 @@ var CATALOG = {
   });
 
   /* ---------- Scroll loop ---------- */
-  var head = document.getElementById("siteHead");
   var ticking = false;
-  function onFrame() { ticking = false; drawBand(); ladderFrame(); howFrame(); dividerFrame(); head.classList.toggle("is-stuck", window.scrollY > 8); }
+  function onFrame() { ticking = false; drawBand(); ladderFrame(); howFrame(); dividerFrame(); }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }, { passive: true });
   window.addEventListener("resize", onFrame);
   HL.refresh = onFrame;
