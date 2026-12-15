@@ -13,13 +13,6 @@ const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-class Spring {
-  constructor(x, k = 120, c = 14) { this.x = x; this.v = 0; this.target = x; this.k = k; this.c = c; }
-  step(dt) { const a = -this.k * (this.x - this.target) - this.c * this.v; this.v += a * dt; this.x += this.v * dt; }
-  get busy() { return Math.abs(this.v) > 1e-3 || Math.abs(this.x - this.target) > 1e-3; }
-  snap() { this.x = this.target; this.v = 0; }
-}
-
 function start() {
   const canvas = document.getElementById('gl');
   const mobileMQ = matchMedia('(max-width: 760px)');
@@ -360,8 +353,8 @@ function start() {
   const actors = [];
   function makeActor(id, kind, obj, opts = {}) {
     const holder = new THREE.Group(); holder.add(obj); scene.add(holder);
-    const a = Object.assign({ id, kind, obj, holder, set: 1, enter: new Spring(0, 90, 11), pres: new Spring(0, 140, 13), hold: new Spring(1, 150, 15),
-      kx: new Spring(0, 110, 15), ky: new Spring(0, 110, 15), ks: new Spring(0.05, 110, 15), kr: new Spring(0, 110, 15), flight: null, pose: null }, opts);
+    const a = Object.assign({ id, kind, obj, holder, set: 1, enter: HLSpring.create(0), pres: HLSpring.create(0), hold: HLSpring.create(1),
+      kx: HLSpring.create(0), ky: HLSpring.create(0), ks: HLSpring.create(0.05), kr: HLSpring.create(0), flight: null, pose: null }, opts);
     actors.push(a); return a;
   }
   const strips = {};
@@ -384,6 +377,7 @@ function start() {
   /* proxy band for add to cart when the flat-lay is off screen */
   const proxyStrip = new LoopStrip(30, 12);
   const proxy = makeActor('proxy', 'proxy', new THREE.Mesh(proxyStrip.geo, plainRed), { strip: proxyStrip });
+  actors.forEach(a => { if (a.kind === 'band' && a.set === 1 && a.band) a.boxStretch = HLSpring.create(1); });
 
   /* ================= hero text mask: letters write depth, so objects behind z = 0 pass behind the type ================= */
   const h1 = document.getElementById('heroTitle');
@@ -394,22 +388,30 @@ function start() {
   mask.renderOrder = -1; mask.visible = false; scene.add(mask);
   const STRETCH = { '125%': 'expanded', '112.5%': 'semi-expanded', '100%': 'normal' };
   let maskKey = '';
+  function stretchWord(value) {
+    const n = parseFloat(value);
+    if (!n) return STRETCH[value] || 'expanded';
+    if (n < 106) return 'normal';
+    if (n < 119) return 'semi-expanded';
+    return 'expanded';
+  }
   function drawMask(hr) {
     const rects = lines.map(l => l.getBoundingClientRect());
-    const key = rects.map((r, i) => [r.left - hr.left, r.top - hr.top, r.width / Math.max(1, lines[i].offsetWidth)].map(n => n.toFixed(3)).join()).join('|') + hr.width.toFixed(0) + getComputedStyle(lines[0]).fontSize;
+    const key = rects.map((r, i) => [Math.round((r.left - hr.left) / 2), Math.round((r.top - hr.top) / 2), Math.round((r.width / Math.max(1, lines[i].offsetWidth)) * 20)].join()).join('|') + Math.round(hr.width / 2);
     if (key === maskKey) return; maskKey = key;
     const W = Math.ceil(hr.width), H = Math.ceil(hr.height);
     if (mcan.width !== W || mcan.height !== H) { mcan.width = W; mcan.height = H; }
     mctx.clearRect(0, 0, W, H); mctx.fillStyle = '#fff';
     lines.forEach((l, i) => {
-      const cs = getComputedStyle(l.firstElementChild || l), fs = parseFloat(cs.fontSize), r = rects[i];
+      const node = l.firstElementChild || l;
+      const cs = getComputedStyle(node), fs = parseFloat(cs.fontSize), r = rects[i];
       mctx.font = cs.fontWeight + ' ' + fs + 'px Archivo';
-      mctx.fontStretch = STRETCH[cs.fontStretch] || 'expanded';
+      mctx.fontStretch = stretchWord(cs.fontStretch);
       if ('letterSpacing' in mctx) mctx.letterSpacing = getComputedStyle(l).letterSpacing;
-      const m = mctx.measureText(l.textContent), A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent;
+      const m = mctx.measureText(l.textContent), A = m.fontBoundingBoxAscent || fs * 0.8, D = m.fontBoundingBoxDescent || fs * 0.2;
       const lh = l.offsetHeight, base = (lh - (A + D)) / 2 + A;
       mctx.save(); mctx.translate(r.left - hr.left, r.top - hr.top); mctx.scale(r.width / Math.max(1, l.offsetWidth), 1);
-      mctx.fillText(l.textContent, 0, base + (parseFloat(getComputedStyle(l).paddingTop) || 0)); mctx.restore();
+      mctx.fillText(l.textContent, 0, base + (parseFloat(cs.paddingTop) || 0)); mctx.restore();
     });
     mtex.needsUpdate = true;
   }
@@ -426,7 +428,7 @@ function start() {
     black1: [0.1, 0.2, 30, 0.26, [1.2, 0.35, 0.5]], green1: [0.93, 0.08, 50, 0.26, [1.2, -0.4, -0.3]], blue1: [0.58, 0.7, 50, 0.26, [1.25, 0.25, -0.25]], yellow1: [0.36, 0.76, 70, 0.24, [1.1, -0.5, 0.4]]
   };
   const DIM = { band: 2 * (REST.a + 0.45), bag: 6.3, grip: 3.9, rope: 6.2 };
-  const pointer = { x: new Spring(0, 40, 12), y: new Spring(0, 40, 12) };
+  const pointer = { x: HLSpring.create(0), y: HLSpring.create(0) };
   const fineMQ = matchMedia('(hover: hover) and (pointer: fine)');
   window.addEventListener('pointermove', (e) => {
     if (!fineMQ.matches || reduced() || e.pointerType !== 'mouse') return;
@@ -434,7 +436,7 @@ function start() {
   }, { passive: true });
 
   /* red band springs: intro stretch, hover lean, drag pull */
-  const sStretch = new Spring(0, 90, 11), sPullF = new Spring(0, 160, 9), sPullB = new Spring(0, 160, 9), sDrag = new Spring(0, 120, 10);
+  const sStretch = HLSpring.create(0), sPullF = HLSpring.create(0), sPullB = HLSpring.create(0), sDrag = HLSpring.create(0), bandThwack = HLSpring.create(0);
   let pullX = 0, dragging = false, dragFront = true, touchStart = null, lastRed = { cxPx: 0, aPx: 1, cy: 0, fs: 100 };
   function local(e) { const r = heroEl.getBoundingClientRect(); return { lx: (e.clientX - lastRed.cxPx) / Math.max(1, lastRed.aPx), dy: e.clientY - lastRed.cy, fs: lastRed.fs, r }; }
   heroEl.addEventListener('pointermove', (e) => {
@@ -459,13 +461,29 @@ function start() {
     request();
   });
   heroEl.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('#scrollBand')) return;
     if (reduced() || sStretch.x < 0.9) return;
     const L = local(e);
     if (Math.abs(L.lx) > 1.1 || Math.abs(L.dy) > 1.3 * L.fs) return;
     if (e.pointerType === 'touch') { touchStart = { x: e.clientX, y: e.clientY }; return; }
     dragging = true; dragFront = L.dy > 0; heroEl.setPointerCapture(e.pointerId); e.preventDefault();
   });
-  const release = () => { if (touchStart) { sPullF.v += 4; touchStart = null; } dragging = false; sPullF.target = sPullB.target = 0; sDrag.target = 0; request(); };
+  const release = () => {
+    const pulled = Math.abs(sPullF.x) + Math.abs(sPullB.x) + Math.abs(sDrag.x);
+    if (touchStart) { sPullF.v += 4; touchStart = null; }
+    dragging = false;
+    sPullF.target = sPullB.target = 0;
+    sDrag.target = 0;
+    if (pulled > 0.12 && !reduced()) {
+      sPullF.v -= sPullF.x * 4;
+      sPullB.v -= sPullB.x * 4;
+      sDrag.v -= sDrag.x * 4;
+      bandThwack.target = 0;
+      bandThwack.v += 9;
+      if (HL.buzz) HL.buzz();
+    }
+    request();
+  };
   heroEl.addEventListener('pointerup', release); heroEl.addEventListener('pointercancel', release);
   heroEl.addEventListener('pointerleave', () => { if (!dragging) { sPullF.target = sPullB.target = 0; request(); } });
 
@@ -479,7 +497,7 @@ function start() {
   };
   const extOf = (a, rot) => { const e = EXT[a.kind === 'band' ? 'band' : a.id.replace(/\d$/, '')] || EXT.band; const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot)); return [e[0] * c + e[1] * s, e[0] * s + e[1] * c]; };
   let kitId = (HL.state && HL.state.kit) || 'starter';
-  let kitVisible = new Spring(1, 100, 14);
+  let kitVisible = HLSpring.create(1);
   function applyLayout(snap) {
     const L = LAYOUTS[kitId];
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -536,7 +554,8 @@ function start() {
       const shape = { a: aPx / wPx, r: rPx / wPx, rMid: rPx / wPx, w: 1, waist: 0,
         pullF: { amp: Math.max(0, sPullF.x) * fs / wPx, x: pullX * aPx / wPx, span }, pullB: { amp: Math.max(0, sPullB.x) * fs / wPx, x: pullX * aPx / wPx, span } };
       const q = qE(theta, pointer.x.x * 0.12, 0);
-      return pose(cxPx, cy, 0, wPx, q, 1, shape);
+      const pulse = 1 + Math.max(-0.25, bandThwack.x) * 0.14;
+      return pose(cxPx, cy, 0, wPx * pulse, q, 1, shape);
     }
     const T = isMobile() ? HERO_M : HERO_D, d = T[a.id];
     if (!d) return null;
@@ -561,8 +580,7 @@ function start() {
   const qUp = qE(-0.1, -0.3, Math.PI / 2);
   function boxPose(a, R, pBox) {
     const lab = R.labels[4 - a.order], b = R.box;
-    const st = clamp01((pBox - 0.42) / 0.45), stE = 1 - Math.pow(1 - st, 3);
-    const sStr = 1 + 0.75 * a.band.give * stE;
+    const sStr = a.boxStretch ? a.boxStretch.x : 1;
     const scale = Math.min((b.width / 5) * 0.42, (b.height * 0.86) / (2 * (REST.a * 1.75 + 0.13)));
     const halfLen = (REST.a * sStr + 0.13) * scale, floorY = b.bottom - b.height * 0.08;
     const shape = { a: REST.a * sStr, r: 0.13, rMid: 0.05, w: 1 / Math.sqrt(sStr), waist: 0.03 + 0.12 * (sStr - 1) };
@@ -576,7 +594,7 @@ function start() {
   }
 
   /* ================= frame ================= */
-  let raf = 0, last = 0, built = false;
+  let last = 0, built = false, dead = false, pending = null;
   const perf = { frames: 0, js: 0, calls: 0, tris: 0 };
   const els = {
     stage: document.getElementById('stage'), box: document.getElementById('boxStage'), how: document.getElementById('how'), track: document.getElementById('track'),
@@ -592,12 +610,12 @@ function start() {
   }
   let camKey = '', lastPh = '';
   function frame(now) {
-    raf = 0;
-    if (document.hidden) { last = 0; return; }
+    if (dead || !pending) return false;
+    const R = pending.R, vw = pending.vw, vh = pending.vh;
     const t0 = performance.now();
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
     time += dt;
-    const vw = innerWidth, vh = innerHeight, R = rects();
     const ck = vw + 'x' + vh;
     if (ck !== camKey) {
       camKey = ck;
@@ -618,13 +636,8 @@ function start() {
     if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
     else { tKit = smooth(tKit); tBox = smooth(tBox); tHow = smooth(tHow); }
 
-    /* springs */
+    /* Springs are stepped by HLSpring before this runs. */
     let busy = false;
-    const sp = [sStretch, sPullF, sPullB, sDrag, pointer.x, pointer.y, kitVisible];
-    for (const a of actors) sp.push(a.enter, a.pres, a.hold, a.kx, a.ky, a.kr);
-    const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
-    for (let s = 0; s < n; s++) for (const x of sp) x.step(h);
-    for (const x of sp) { if (x.busy) busy = true; else x.snap(); }
 
     /* text mask follows the headline */
     const heroOn = R.hero.bottom > 0 && tKit < 1;
@@ -672,11 +685,19 @@ function start() {
       a.pose = P;
       const pr = P.p * a.hold.x;
       const sc = P.s * Math.max(0, pr) * PX;
+      let stretch = 1;
+      if (a.kind === 'band' && HL.pull && !reduced()) {
+        const pv = Math.max(0, HL.pull.x);
+        if (pv > 0.02) {
+          const give = a.band ? a.band.give : 0.5;
+          stretch = 1 + pv * 0.16 * (0.4 + 0.6 * give);
+        }
+      }
       a.holder.visible = sc > 1e-6 && P.y > -vh && P.y < vh * 2;
       if (!a.holder.visible) continue;
       a.holder.position.set((P.x - vw / 2) * PX, -(P.y - vh / 2) * PX, P.z * PX);
       a.holder.quaternion.copy(P.q);
-      a.holder.scale.setScalar(sc);
+      a.holder.scale.set(sc * stretch, sc / Math.sqrt(stretch), sc);
       if (a.strip && P.shape) a.strip.update(P.shape);
       if (a.isRed) a.mesh.material = P.shape && P.shape.a > 3.2 ? plainRed : bandMats[1];
       if (a === rope) updateRope(a, tKit, P);
@@ -688,8 +709,8 @@ function start() {
     renderer.info.reset();
     renderer.render(scene, camera);
     perf.frames++; perf.js += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
-    if (busy || heroMoving || ropeSwing) { last = now; request(); } else last = 0;
     if (!built) { built = true; setTimeout(buildExtras, 60); }
+    return !!(heroMoving || ropeSwing || busy);
   }
 
   function updateRope(a, tKit, P) {
@@ -726,21 +747,29 @@ function start() {
     request();
   }
 
-  /* Pause the loop when the 3D sections are off screen, and when the tab is hidden. */
-  function sceneActive() {
-    if (flights) return true;
-    const vh = innerHeight, pad = 360;
-    const near = (el) => {
-      if (!el) return false;
-      const r = el.getBoundingClientRect();
-      return r.bottom > -pad && r.top < vh + pad;
-    };
-    return near(heroEl) || near(els.stage) || near(els.box) || near(els.track);
-  }
-  function request() {
-    if (raf || document.hidden || !sceneActive()) return;
-    raf = requestAnimationFrame(frame);
-  }
+  /* Off-screen sections skip the render. The shared loop still runs for other springs. */
+  function request() { HLSpring.wake(); }
+  HLSpring.before(() => {
+    if (dead || document.hidden) { pending = null; return; }
+    const vw = innerWidth, vh = innerHeight, R = rects();
+    const pad = 360;
+    const near = (r) => r && r.bottom > -pad && r.top < vh + pad;
+    if (!flights && !(near(R.hero) || near(R.stage) || near(R.box) || near(R.track))) { pending = null; return; }
+    pending = { R, vw, vh };
+    if (reduced()) {
+      sPullF.target = sPullB.target = sDrag.target = bandThwack.target = 0;
+      pointer.x.target = pointer.y.target = 0;
+      [sStretch, sPullF, sPullB, sDrag, pointer.x, pointer.y, kitVisible, bandThwack].forEach(s => s.snap());
+      actors.forEach(a => { [a.enter, a.pres, a.hold, a.kx, a.ky, a.kr, a.boxStretch].forEach(s => { if (s) s.snap(); }); });
+      return;
+    }
+    const boxOn = R.box.bottom > vh * 0.08 && R.box.top < vh * 0.92;
+    actors.forEach(a => {
+      if (!a.boxStretch) return;
+      a.boxStretch.target = boxOn ? 1 + 0.75 * a.band.give : 1;
+    });
+  });
+  HLSpring.after(() => frame(performance.now()));
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', () => { renderer.setPixelRatio(dprCap()); renderer.setSize(innerWidth, innerHeight, false); camKey = ''; maskKey = ''; request(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
@@ -784,8 +813,8 @@ function start() {
   HL.refresh && HL.refresh();
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
+    dead = true;
+    pending = null;
     root.classList.remove('has-3d');
     root.classList.add('no-3d');
     HL.has3d = false;

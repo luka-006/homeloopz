@@ -16,6 +16,7 @@ const SLOT = [
   '/*@CHECKOUT@*/',
   '/*@NAVJS@*/',
   '/*@IMGS@*/',
+  '/*@SPRING@*/',
   '/*@PAGEJS@*/',
   '/*@BANDS3D@*/',
   '<!--@HEADER@-->',
@@ -55,6 +56,7 @@ export function build() {
   const base = read(join(src, 'partials', 'base.css')).trim();
   const checkoutCss = read(join(src, 'partials', 'checkout.css')).trim();
   const nav = inlineScript(read(join(src, 'partials', 'nav.js')).trim());
+  const spring = inlineScript(read(join(src, 'spring.js')).trim());
   const pageJs = inlineScript(read(join(src, 'page.js')).trim());
   const bands = inlineScript(read(join(src, 'bands3d.js')).trim());
   const faq = read(join(src, 'faq.html')).trim();
@@ -78,6 +80,7 @@ export function build() {
       .replaceAll('/*@CHECKOUT@*/', checkoutCss)
       .replaceAll('/*@NAVJS@*/', nav)
       .replaceAll('/*@IMGS@*/', imgs)
+      .replaceAll('/*@SPRING@*/', spring)
       .replaceAll('/*@PAGEJS@*/', pageJs)
       .replaceAll('/*@BANDS3D@*/', bands)
       .replaceAll('<!--@HEADER@-->', header)

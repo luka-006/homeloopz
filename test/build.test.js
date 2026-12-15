@@ -78,4 +78,21 @@ test('build writes dist and keeps the legal placeholders', () => {
     if (text.includes('\u2014') || text.includes('\u2013')) bad.push(path.replace(dist, ''));
   }
   assert.deepEqual(bad, []);
+
+  const spring = readFileSync(join(root, 'src', 'spring.js'), 'utf8');
+  assert.match(spring, /var stiffness = 120/);
+  assert.match(spring, /var damping = 11/);
+  assert.match(spring, /var mass = 1/);
+  assert.equal((spring.match(/var stiffness = /g) || []).length, 1);
+  const page = readFileSync(join(root, 'src', 'page.js'), 'utf8');
+  const bands = readFileSync(join(root, 'src', 'bands3d.js'), 'utf8');
+  assert.equal((page.match(/var stiffness = /g) || []).length, 0);
+  assert.equal((bands.match(/var stiffness = /g) || []).length, 0);
+  assert.doesNotMatch(bands, /class Spring/);
+  assert.match(page, /HLSpring/);
+  assert.match(bands, /HLSpring/);
+  assert.match(index, /HLSpring/);
+  assert.match(index, /id="scrollBand"/);
+  assert.match(index, /Drag down to scroll/);
+  assert.match(index, /<canvas id="gl"/);
 });
