@@ -23,7 +23,7 @@ function start() {
   if (!renderer.getContext()) throw new Error('no webgl');
   const dprCap = () => Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 2);
   renderer.setPixelRatio(dprCap());
-  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setSize(Math.max(2, canvas.clientWidth || 2), Math.max(2, canvas.clientHeight || 2), false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setClearColor(0x000000, 0);
@@ -594,6 +594,66 @@ function start() {
   }
 
   /* ================= frame ================= */
+  const homeEl = document.getElementById('glHome');
+  const kitEl = document.getElementById('stage');
+  const boxEl = document.getElementById('glBox');
+  let camKey = '';
+  function kickAmt() {
+    if (reduced() || !HL.settle) return 0;
+    const x = HL.settle.x;
+    return x < -0.04 ? -0.04 : x > 0.04 ? 0.04 : x;
+  }
+  function ensureCam(W, H) {
+    const ck = W + 'x' + H + '@' + dprCap();
+    if (ck === camKey || W < 2 || H < 2) return;
+    camKey = ck;
+    renderer.setPixelRatio(dprCap());
+    renderer.setSize(W, H, false);
+    const D = (H * PX / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    camera.aspect = W / H; camera.position.set(0, 0, D); camera.near = Math.max(0.01, D * 0.02); camera.far = D * 8; camera.updateProjectionMatrix();
+    const sc = key.shadow.camera, hw = W * PX * 0.7, hh = H * PX * 0.7;
+    sc.left = -hw; sc.right = hw; sc.top = hh; sc.bottom = -hh; sc.near = 0.2; sc.far = 40; sc.updateProjectionMatrix();
+    key.position.copy(LDIR).multiplyScalar(18); key.target.position.set(0, 0, 0);
+    catcher.scale.set(W * PX * 1.2, H * PX * 1.2, 1);
+  }
+  function heroLocal(a, W, H, p) {
+    const kick = kickAmt();
+    if (a.isRed) {
+      const len = Math.max(W * 0.36, Math.min(W * 0.94, W * (0.4 + 0.48 * p + kick) + Math.max(0, sDrag.x) * 24));
+      const thick = Math.min(18, Math.max(10, H * 0.055));
+      const rPx = thick * 0.8;
+      const aPx = Math.max(thick, len / 2 - rPx);
+      const shape = {
+        a: aPx / thick, r: rPx / thick, rMid: (rPx * 0.7) / thick, w: 1, waist: 0.02,
+        pullF: sPullF.x > 0.02 ? { amp: Math.min(0.8, sPullF.x) * 0.4, x: pullX * aPx / thick, span: 1.1 } : null,
+        pullB: sPullB.x > 0.02 ? { amp: Math.min(0.8, sPullB.x) * 0.4, x: pullX * aPx / thick, span: 1.1 } : null
+      };
+      const hr = homeEl.getBoundingClientRect();
+      lastRed = { cxPx: hr.left + W / 2, aPx, cy: hr.top + H * 0.78, fs: thick * 3 };
+      const q = qE(0.55, pointer.x.x * 0.05, 0);
+      return pose(W / 2, H * 0.84, 0, thick, q, 1, shape);
+    }
+    if (a.set === 2 || a.kind === 'accent' || a.kind === 'proxy') return null;
+    const T = isMobile() ? HERO_M : HERO_D, d = T[a.id];
+    if (!d) return null;
+    const dim = a.kind === 'band' ? DIM.band : (DIM[a.id.replace(/\d$/, '')] || DIM.band);
+    const s = d[3] * Math.min(H * 0.58, 210) / dim;
+    const u = Math.max(0.24, Math.min(0.76, d[0]));
+    const v = Math.max(0.2, Math.min(0.52, 0.16 + d[1] * 0.42));
+    const q = qE(d[4][0], d[4][1], d[4][2]);
+    return pose(u * W + pointer.x.x * 3, v * H + pointer.y.x * 3, d[2] * 0.2, s, q, a.enter.x, a.kind === 'band' ? FLOAT_SHAPE : null);
+  }
+  function boxLocal(a, W, H, p) {
+    if (!(a.kind === 'band' && a.set === 1)) return pose(0, 0, 0, 1, Q_ID, 0, null);
+    const give = a.band.give;
+    const sStr = Math.max(0.9, 1 + p * 0.58 * give + kickAmt() * give);
+    const sMax = 1.66;
+    const scale = Math.min((W / 5) * 0.4, (H * 0.82) / (2 * (REST.a * sMax + 0.13)));
+    const halfLen = (REST.a * sStr + 0.13) * scale;
+    const col = 4 - a.order;
+    const shape = { a: REST.a * sStr, r: 0.13, rMid: 0.05, w: 1 / Math.sqrt(sStr), waist: 0.02 + 0.05 * Math.max(0, sStr - 1) };
+    return pose((col + 0.5) * (W / 5), H * 0.92 - halfLen, 0, scale, qUp, 1, shape);
+  }
   let last = 0, built = false, dead = false, pending = null;
   const perf = { frames: 0, js: 0, calls: 0, tris: 0 };
   const els = {
@@ -608,115 +668,54 @@ function start() {
       labels: els.labels.map(l => l.getBoundingClientRect()), cart: els.cart.getBoundingClientRect()
     };
   }
-  let camKey = '', lastPh = '';
   function frame(now) {
     if (dead || !pending) return false;
-    const R = pending.R, vw = pending.vw, vh = pending.vh;
+    const mode = pending.mode, p = pending.p, W = pending.W, H = pending.H;
     const t0 = performance.now();
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     time += dt;
-    const ck = vw + 'x' + vh;
-    if (ck !== camKey) {
-      camKey = ck;
-      const D = (vh * PX / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      camera.aspect = vw / vh; camera.position.set(0, 0, D); camera.near = D * 0.1; camera.far = D * 4; camera.updateProjectionMatrix();
-      const sc = key.shadow.camera, hw = vw * PX * 0.75, hh = vh * PX * 0.8;
-      sc.left = -hw; sc.right = hw; sc.top = hh; sc.bottom = -hh; sc.near = 0.5; sc.far = 60; sc.updateProjectionMatrix();
-      key.position.copy(LDIR).multiplyScalar(25); key.target.position.set(0, 0, 0);
-      catcher.scale.set(vw * PX * 1.4, vh * PX * 1.4, 1);
-    }
-
-    /* scroll story weights */
-    const stageDocTop = R.stage.top + scrollY;
-    let tKit = clamp01(scrollY / Math.max(1, stageDocTop - vh * 0.16));
-    const pBox = reduced() ? 1 : HL.progress(els.box, 0.95, 0.42);
-    let tBox = clamp01(pBox / 0.42);
-    let tHow = clamp01((vh * 0.8 - R.how.top) / (vh * 0.4));
-    if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
-    else { tKit = smooth(tKit); tBox = smooth(tBox); tHow = smooth(tHow); }
-
-    /* Springs are stepped by HLSpring before this runs. */
-    let busy = false;
-
-    /* text mask follows the headline */
-    const heroOn = R.hero.bottom > 0 && tKit < 1;
-    mask.visible = heroOn && HL.lettersDone;
-    if (mask.visible) {
-      drawMask(R.h1);
-      mask.scale.set(R.h1.width * PX, R.h1.height * PX, 1);
-      mask.position.set((R.h1.left + R.h1.width / 2 - vw / 2) * PX, -(R.h1.top + R.h1.height / 2 - vh / 2) * PX, 0);
-    }
-    catcher.position.z = lerp(-110, -6, tKit) * PX;
-    const ph = (1 - smooth((tKit - 0.55) / 0.4)).toFixed(3);
-    if (ph !== lastPh) { lastPh = ph; els.stage.style.setProperty('--ph', ph); }
-
+    ensureCam(W, H);
+    mask.visible = false;
+    catcher.position.z = (mode === 'hero' ? -8 : -2) * PX;
+    const kitR = { stage: { left: 0, top: 0, width: W, height: H } };
     for (const a of actors) {
       let P = null;
-      if (a.kind === 'accent') {
-        const r = a.target.getBoundingClientRect();
-        const near = r.bottom > -200 && r.top < vh + 200;
-        const k = (r.top / vh);
-        P = pose(Math.min(vw - 60, r.right + (isMobile() ? 34 : 70)), r.top + r.height * 0.45, 20, isMobile() ? 9 : 14, qE(0.9 + k * 0.7, 0.4 + k * 0.5, a.tilt + k * 0.4), near ? 1 : 0, { a: REST.a, r: 0.5, rMid: 0.42, w: 1, waist: 0 });
-        if (isMobile() && r.width > vw - 120) P.p = 0;
-      } else if (a.kind === 'proxy') {
-        P = pose(0, 0, 0, 1, Q_ID, 0, null);
-      } else {
-        const K = kitPose(a, R);
-        const Hh = heroPose(a, R) || Object.assign({}, K, { p: 0 });
-        P = blend(Hh, K, tKit);
-        if (a.set === 1 && a.kind === 'band') { const B = boxPose(a, R, pBox); B.p = 1; P = blend(P, B, tBox); }
-        if (a.isRed) P = blend(P, howPose(R), tHow);
-      }
-      /* add to cart flight */
-      if (flights && a.flight) {
-        const f = a.flight, e = clamp01((time - f.t0) / f.dur);
-        if (e > 0) {
-          if (!f.from) f.from = f.start || P;
-          const C = R.cart, ee = e < 0.5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2;
-          const to = pose(C.left + 24, C.top + C.height / 2, 120, f.from.s * 0.09, f.from.q.clone().multiply(qE(0.5, 1.4, 0.8)), 1, f.from.shape);
-          const src = f.start ? f.start : P;
-          P = blend(src, to, ee); P.y -= Math.sin(Math.PI * e) * 120; P.p = src.p;
-          if (e >= 1) { a.flight = null; a.hold.x = 0; a.hold.v = 0; a.hold.target = 0; a.restock = time + 0.25; }
-        }
-        busy = true;
-      }
-      if (a.restock && time >= a.restock) { a.restock = 0; a.hold.target = 1; busy = true; }
+      if (a.kind === 'accent' || a.kind === 'proxy') P = pose(0, 0, 0, 1, Q_ID, 0, null);
+      else if (mode === 'hero') P = heroLocal(a, W, H, p) || pose(0, 0, 0, 1, Q_ID, 0, null);
+      else if (mode === 'kit') P = kitPose(a, kitR);
+      else if (mode === 'box') P = boxLocal(a, W, H, p);
+      else P = pose(0, 0, 0, 1, Q_ID, 0, null);
+      if (a.restock && time >= a.restock) { a.restock = 0; a.hold.target = 1; }
       a.pose = P;
       const pr = P.p * a.hold.x;
       const sc = P.s * Math.max(0, pr) * PX;
       let stretch = 1;
-      if (a.kind === 'band' && HL.pull && !reduced()) {
-        const pv = Math.max(0, HL.pull.x);
-        if (pv > 0.02) {
-          const give = a.band ? a.band.give : 0.5;
-          stretch = 1 + pv * 0.16 * (0.4 + 0.6 * give);
-        }
+      if (a.kind === 'band' && !reduced() && mode !== 'box') {
+        const give = a.band ? a.band.give : 0.5;
+        stretch = 1 + p * 0.06 * give + kickAmt() * give * 0.5;
+        stretch = Math.max(0.94, Math.min(1.08, stretch));
       }
-      a.holder.visible = sc > 1e-6 && P.y > -vh && P.y < vh * 2;
+      a.holder.visible = sc > 1e-6 && P.y > -20 && P.y < H + 40;
       if (!a.holder.visible) continue;
-      a.holder.position.set((P.x - vw / 2) * PX, -(P.y - vh / 2) * PX, P.z * PX);
+      a.holder.position.set((P.x - W / 2) * PX, -(P.y - H / 2) * PX, P.z * PX);
       a.holder.quaternion.copy(P.q);
       a.holder.scale.set(sc * stretch, sc / Math.sqrt(stretch), sc);
       if (a.strip && P.shape) a.strip.update(P.shape);
       if (a.isRed) a.mesh.material = P.shape && P.shape.a > 3.2 ? plainRed : bandMats[1];
-      if (a === rope) updateRope(a, tKit, P);
+      if (a === rope) updateRope(a, mode === 'kit' ? 1 : 0, P);
     }
-    if (flights && !actors.some(a => a.flight)) { const d = flights.done; flights = null; canvas.classList.remove('top'); d(); }
-
-    const heroMoving = heroOn && !reduced() && R.hero.bottom > 0;
-    const ropeSwing = rope && heroOn && !reduced();
     renderer.info.reset();
     renderer.render(scene, camera);
     perf.frames++; perf.js += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
     if (!built) { built = true; setTimeout(buildExtras, 60); }
-    return !!(heroMoving || ropeSwing || busy);
+    return !!(HL.settle && HL.settle.busy);
   }
 
   function updateRope(a, tKit, P) {
     const u = a.obj.userData;
     /* hero: handles apart, rope hangs and swings; flat-lay: coiled between the handles */
-    const sw = reduced() ? 0 : Math.sin(time * 1.6) * 0.9, sw2 = reduced() ? 0 : Math.cos(time * 1.6) * 0.6;
+    const sw = 0, sw2 = 0;
     const t = tKit;
     const Lh = [lerp(-2.7, -1.62, t), lerp(0.6, 0, t), 0], Rh = [lerp(2.7, 1.62, t), lerp(0.2, 0, t), 0];
     const rotL = lerp(-0.35, 0, t), rotR = lerp(0.45, 0, t);
@@ -741,7 +740,7 @@ function start() {
     bag1 = makeActor('bag1', 'bag', b1, { order: 5 });
     bag2 = makeActor('bag2', 'bag', b2, { order: 8, set: 2 });
     setRopeStyle(r, (HL.state && HL.state.rope) || 'blue');
-    [grip, rope, bag1].forEach((a, i) => { if (reduced()) { a.enter.target = 1; a.enter.snap(); } else setTimeout(() => { a.enter.target = 1; request(); }, i * 140); });
+    [grip, rope, bag1].forEach((a) => { a.enter.target = 1; a.enter.snap(); });
     applyLayout(true);
     window.HL3D.tris.grip = g.userData.tris; window.HL3D.tris.rope = r.userData.tris; window.HL3D.tris.bag = b1.userData.tris;
     request();
@@ -750,58 +749,51 @@ function start() {
   /* Off-screen sections skip the render. The shared loop still runs for other springs. */
   function request() { HLSpring.wake(); }
   HLSpring.before(() => {
-    if (dead || document.hidden) { pending = null; return; }
-    const vw = innerWidth, vh = innerHeight, R = rects();
-    const pad = 360;
-    const near = (r) => r && r.bottom > -pad && r.top < vh + pad;
-    if (!flights && !(near(R.hero) || near(R.stage) || near(R.box) || near(R.track))) { pending = null; return; }
-    pending = { R, vw, vh };
+    if (dead || document.hidden || !homeEl) { pending = null; return; }
+    const vh = innerHeight;
+    const nodes = [{ id: 'box', el: boxEl }, { id: 'kit', el: kitEl }, { id: 'hero', el: homeEl }];
+    let active = null;
+    for (const n of nodes) {
+      if (!n.el) continue;
+      const r = n.el.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) continue;
+      if (r.bottom > 12 && r.top < vh - 12 && (!active || r.top > active.r.top)) active = { id: n.id, el: n.el, r };
+    }
+    if (!active) {
+      pending = null;
+      if (canvas._tf) { canvas._tf = ''; canvas.style.transform = ''; }
+      return;
+    }
+    const home = homeEl.getBoundingClientRect();
+    const dx = Math.round(active.r.left + (active.r.width - home.width) / 2 - home.left);
+    const dy = Math.round(active.r.top + (active.r.height - home.height) / 2 - home.top);
+    const tf = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
+    if (canvas._tf !== tf) { canvas._tf = tf; canvas.style.transform = tf; }
+    const W = Math.max(2, Math.round(home.width));
+    const H = Math.max(2, Math.round(home.height));
+    const p = reduced() ? 0 : (HL.scrollSpan ? HL.scrollSpan(active.el) : 0);
+    pending = { mode: active.id, p, W, H };
     if (reduced()) {
       sPullF.target = sPullB.target = sDrag.target = bandThwack.target = 0;
       pointer.x.target = pointer.y.target = 0;
       [sStretch, sPullF, sPullB, sDrag, pointer.x, pointer.y, kitVisible, bandThwack].forEach(s => s.snap());
       actors.forEach(a => { [a.enter, a.pres, a.hold, a.kx, a.ky, a.kr, a.boxStretch].forEach(s => { if (s) s.snap(); }); });
-      return;
     }
-    const boxOn = R.box.bottom > vh * 0.08 && R.box.top < vh * 0.92;
-    actors.forEach(a => {
-      if (!a.boxStretch) return;
-      a.boxStretch.target = boxOn ? 1 + 0.75 * a.band.give : 1;
-    });
   });
   HLSpring.after(() => frame(performance.now()));
   window.addEventListener('scroll', request, { passive: true });
-  window.addEventListener('resize', () => { renderer.setPixelRatio(dprCap()); renderer.setSize(innerWidth, innerHeight, false); camKey = ''; maskKey = ''; request(); });
+  window.addEventListener('resize', () => { camKey = ''; maskKey = ''; request(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
   HL.on('letters', request);
 
-  /* add to cart: the kit in the flat-lay flies into the header cart and is restocked */
-  HL.fly3d = (btn, target, done) => {
-    if (flights) { done(); return; }
-    const R = rects(), vh = innerHeight;
-    const onStage = R.stage.bottom > 60 && R.stage.top < vh - 60 && kitVisible.x > 0.5;
-    const inKit = actors.filter(a => LAYOUTS[kitId][a.id] && a.kind !== 'accent' && a.kind !== 'proxy');
-    if (onStage) inKit.filter(a => a.pose && a.pose.p > 0.5 && a.holder.visible).forEach((a, i) => { a.flight = { t0: time + i * 0.05, dur: 0.72 }; });
-    else {
-      /* flat-lay is off screen: the kit pops out of the button and flies into the cart */
-      const b = btn.getBoundingClientRect(), n = inKit.length;
-      inKit.forEach((a, i) => {
-        const x = b.left + b.width * (0.15 + 0.7 * (n > 1 ? i / (n - 1) : 0.5)), y = b.top + b.height / 2;
-        a.flight = { t0: time + i * 0.045, dur: 0.78, start: pose(x, y, 60, a.kind === 'band' ? 11 : 9, qE(0.35, 0, 0), 1, a.kind === 'band' ? FLAT_SHAPE : null) };
-      });
-    }
-    flights = { done };
-    canvas.classList.add('top');
-    request();
-  };
+  /* The photo already flies to the cart from page.js. This hook stays for callers. */
+  HL.fly3d = (btn, target, done) => { if (done) done(); };
   proxy.hold.x = 0; proxy.hold.target = 0;
 
-  /* hero entrance */
-  const order = ['bag1', 'black1', 'green1', 'blue1', 'yellow1'];
   function beginIntro() {
-    if (reduced()) { sStretch.target = 1; sStretch.snap(); actors.forEach(a => { a.enter.target = 1; a.enter.snap(); }); request(); return; }
-    setTimeout(() => { sStretch.target = 1; request(); }, 300);
-    actors.filter(a => order.includes(a.id) || a.isRed).forEach(a => setTimeout(() => { a.enter.target = 1; request(); }, 380 + order.indexOf(a.id) * 110));
+    sStretch.target = 1; sStretch.snap();
+    actors.forEach(a => { a.enter.target = 1; a.enter.snap(); });
+    request();
   }
   actors.forEach(a => { if (a.isRed) { a.enter.x = 1; a.enter.target = 1; } });
   applyLayout(true);
