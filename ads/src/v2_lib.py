@@ -105,6 +105,44 @@ def _open(path: Path) -> Image.Image:
     return Image.open(path).convert("RGBA")
 
 
+_REMBG = None
+
+
+def studio_cut(im: Image.Image) -> Image.Image:
+    """Cut a kit photo off its studio backdrop with rembg isnet-general-use.
+
+    The model's alpha on the yellow band sits around 140, so a flat threshold
+    of 180 deletes that band. Saturated product pixels are kept from a lower
+    alpha, and pale backdrop pixels are dropped so the rim does not come back.
+    Colors come from the source photo. The default bria model is not used.
+    """
+    import cv2
+    from rembg import new_session, remove
+    global _REMBG
+    if _REMBG is None:
+        _REMBG = new_session("isnet-general-use")
+    src = np.array(im.convert("RGB"))
+    alpha = np.array(remove(Image.fromarray(src), session=_REMBG))[:, :, 3]
+    sat = src.max(axis=2).astype(np.int16) - src.min(axis=2).astype(np.int16)
+    mean = src.astype(np.int16).mean(axis=2)
+    pale = (mean > 185) & (sat < 40)
+    product = ((alpha > 40) & (sat > 45)).astype(np.uint8)
+    product = cv2.erode(product, np.ones((3, 3), np.uint8), iterations=1)
+    hard = ((alpha > 180) & ~pale).astype(np.uint8)
+    keep = np.where((hard > 0) | (product > 0), 255, 0).astype(np.uint8)
+    trans = cv2.dilate((keep == 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+    keep[pale & (trans > 0)] = 0
+    out = np.dstack([src, keep])
+    ys, xs = np.where(keep > 8)
+    if len(xs) == 0:
+        return Image.fromarray(out)
+    pad = 2
+    x0, y0 = max(0, int(xs.min()) - pad), max(0, int(ys.min()) - pad)
+    x1 = min(out.shape[1], int(xs.max()) + pad + 1)
+    y1 = min(out.shape[0], int(ys.max()) + pad + 1)
+    return Image.fromarray(out[y0:y1, x0:x1])
+
+
 class Assets:
     def __init__(self):
         self.logo_ink = _open(ADS / "src" / "logo-ink.png")
@@ -120,6 +158,7 @@ class Assets:
         self.grip = _open(IMG / "cut-grip.webp")
         self.rope = _open(IMG / "cut-rope-blue.webp")
         self.bands = self._bands()
+        self.kit_cuts = {k: studio_cut(im) for k, im in self.kits.items()}
         self.covers = {}
 
     def _bands(self) -> list[Image.Image]:
@@ -254,40 +293,61 @@ def logo(base: Image.Image, cx: int, top: int, width: int = 520, white: bool = F
     blit(base, im, x, y)
 
 
+def _shift_subpixel(sprite: Image.Image, fx: float, fy: float) -> Image.Image:
+    """Move sprite content by a fraction of a pixel so slow drifts do not step."""
+    if abs(fx) < 1e-3 and abs(fy) < 1e-3:
+        return sprite
+    # output (x, y) reads input (x - fx, y - fy): the picture lands fx, fy to the right and down
+    return sprite.transform(
+        sprite.size,
+        Image.Transform.AFFINE,
+        (1, 0, -fx, 0, 1, -fy),
+        resample=Image.Resampling.BICUBIC,
+    )
+
+
 def paste_center(base: Image.Image, sprite: Image.Image, cx: float, cy: float,
                  scale: float = 1.0, rot: float = 0.0, shadow: bool = True) -> None:
     w, h = sprite.size
-    nw, nh = max(1, int(w * scale)), max(1, int(h * scale))
+    nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
     sp = sprite.resize((nw, nh), Image.Resampling.LANCZOS)
     if abs(rot) > 0.05:
         sp = sp.rotate(rot, expand=True, resample=Image.Resampling.BICUBIC)
+    x = float(cx) - sp.width / 2
+    y = float(cy) - sp.height / 2
+    xi, yi = math.floor(x), math.floor(y)
+    fx, fy = x - xi, y - yi
+    sp = _shift_subpixel(sp, fx, fy)
     if shadow:
         alpha = sp.split()[-1]
         sh = Image.new("RGBA", sp.size, (30, 27, 22, 0))
-        sh.putalpha(alpha.point(lambda p: int(p * 0.28)))
-        sh = sh.filter(ImageFilter.GaussianBlur(14))
-        blit(base, sh, int(cx - sp.width / 2) + 8, int(cy - sp.height / 2) + 16)
-    blit(base, sp, int(cx - sp.width / 2), int(cy - sp.height / 2))
+        sh.putalpha(alpha.point(lambda p: int(p * 0.45)))
+        sh = sh.filter(ImageFilter.GaussianBlur(18))
+        blit(base, sh, int(xi) + 10, int(yi) + 18)
+    blit(base, sp, int(xi), int(yi))
 
 
 def cover(base: Image.Image, key: str, t: float, dur: float, fx: float = 0.5, fy: float = 0.45,
           z0: float = 1.0, z1: float = 1.12) -> None:
     """Slow push-in. zoom_max on the cached bitmap is 1.18."""
+    import cv2
     zoom_max = 1.18
     z = z0 + (z1 - z0) * ease(t / max(dur, 0.001))
     z = clamp(z, 1.0, zoom_max)
     big = assets().cover_base(key, zoom_max)
     bw, bh = big.size
-    zw, zh = int(W * zoom_max / z), int(H * zoom_max / z)
-    zw, zh = min(zw, bw), min(zh, bh)
-    cx, cy = int(fx * bw), int(fy * bh)
-    # gentle drift with time so the frame never sits still
-    cx += int(math.sin(t * 1.3) * 10)
-    cy += int(math.cos(t * 0.9) * 8)
-    x0 = clamp(cx - zw // 2, 0, bw - zw)
-    y0 = clamp(cy - zh // 2, 0, bh - zh)
-    crop = big.crop((x0, y0, x0 + zw, y0 + zh)).resize((W, H), Image.Resampling.BILINEAR)
-    base.paste(crop, (0, 0))
+    # float window so the push-in moves every frame, not in whole pixels
+    zw, zh = (W * zoom_max / z), (H * zoom_max / z)
+    zw, zh = min(zw, bw - 1), min(zh, bh - 1)
+    cx = fx * bw + math.sin(t * 1.3) * 10
+    cy = fy * bh + math.cos(t * 0.9) * 8
+    x0 = clamp(cx - zw / 2, 0, bw - zw)
+    y0 = clamp(cy - zh / 2, 0, bh - zh)
+    scx, scy = W / zw, H / zh
+    M = np.array([[scx, 0, -x0 * scx], [0, scy, -y0 * scy]], dtype=np.float32)
+    warped = cv2.warpAffine(np.array(big), M, (W, H), flags=cv2.INTER_LINEAR,
+                            borderMode=cv2.BORDER_REPLICATE)
+    base.paste(Image.fromarray(warped), (0, 0))
 
 
 def band_body(index: int) -> Image.Image:
