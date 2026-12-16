@@ -1,0 +1,127 @@
+{
+ "a": {
+  "probe": {
+   "w": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "profile": "High",
+   "pix": "yuv420p",
+   "fps": "60/1",
+   "avg_fps": "60/1",
+   "frames": 741,
+   "acodec": "aac",
+   "ar": "48000",
+   "ch": 2,
+   "dur": 12.35,
+   "faststart": true
+  },
+  "loud": {
+   "I": -16.0,
+   "TP": -4.2
+  },
+  "n_checked": 0,
+  "frames": 741,
+  "worst_ring": [],
+  "products_outside_safe": [],
+  "n_outside": 0,
+  "final_frame_cta_visible": true
+ },
+ "b": {
+  "probe": {
+   "w": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "profile": "High",
+   "pix": "yuv420p",
+   "fps": "60/1",
+   "avg_fps": "60/1",
+   "frames": 747,
+   "acodec": "aac",
+   "ar": "48000",
+   "ch": 2,
+   "dur": 12.45,
+   "faststart": true
+  },
+  "loud": {
+   "I": -16.3,
+   "TP": -1.5
+  },
+  "n_checked": 208,
+  "frames": 747,
+  "worst_ring": [
+   [
+    9.0,
+    0.0,
+    13,
+    2.967,
+    178
+   ],
+   [
+    8.0,
+    1.5131797960233635e-05,
+    17,
+    0.0,
+    0
+   ],
+   [
+    6.0,
+    0.0,
+    13,
+    6.467,
+    388
+   ]
+  ],
+  "products_outside_safe": [],
+  "n_outside": 0,
+  "final_frame_cta_visible": true
+ },
+ "c": {
+  "probe": {
+   "w": 1080,
+   "h": 1920,
+   "codec": "h264",
+   "profile": "High",
+   "pix": "yuv420p",
+   "fps": "60/1",
+   "avg_fps": "60/1",
+   "frames": 813,
+   "acodec": "aac",
+   "ar": "48000",
+   "ch": 2,
+   "dur": 13.55,
+   "faststart": true
+  },
+  "loud": {
+   "I": -16.4,
+   "TP": -3.1
+  },
+  "n_checked": 227,
+  "frames": 813,
+  "worst_ring": [
+   [
+    8.0,
+    0.0,
+    11,
+    2.083,
+    125
+   ],
+   [
+    8.0,
+    0.0,
+    10,
+    2.067,
+    124
+   ],
+   [
+    8.0,
+    0.0,
+    8,
+    4.267,
+    256
+   ]
+  ],
+  "products_outside_safe": [],
+  "n_outside": 0,
+  "final_frame_cta_visible": true
+ }
+}
