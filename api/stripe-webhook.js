@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { getStripe, json } from '../lib/stripe.js';
 import { decodeCart, normalizeCart, cjGroups } from '../lib/catalog.js';
 import { createOrder } from '../lib/cj.js';
+import { sendOrderEmail } from '../lib/email.js';
 
 export const config = { maxDuration: 60 };
 
@@ -86,6 +87,8 @@ export async function POST(request) {
   if (type === 'payment_intent.succeeded') {
     const pi = event.data.object;
     if (!process.env.CJ_API_KEY) console.error('CJ_API_KEY is not set: cannot send', pi.id, 'to CJ. Stripe will retry.');
+    // email first, so the buyer gets the plan even if CJ fails; never blocks fulfilment
+    try { await sendOrderEmail(pi); } catch (e) { console.error('order email error', pi.id, e && e.message); }
     try {
       const orders = await fulfilIntent(pi);
       console.log('cj orders', pi.id, JSON.stringify(orders));
