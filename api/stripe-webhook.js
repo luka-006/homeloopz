@@ -24,7 +24,8 @@ export function shippingFrom(session) {
 }
 
 export function shippingFromIntent(pi) {
-  const s = pi.shipping;
+  let s = pi.shipping;
+  if (!s || !s.address) { try { s = JSON.parse((pi.metadata && pi.metadata.ship) || 'null'); } catch { s = null; } }
   if (!s || !s.address) return null;
   return { name: s.name || '', address: s.address, phone: s.phone || '', email: pi.receipt_email || (pi.metadata && pi.metadata.email) || '' };
 }

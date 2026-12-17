@@ -46,10 +46,11 @@ export async function POST(request) {
       amount,
       currency: 'usd',
       automatic_payment_methods: { enabled: true },
-      shipping: ship,
       receipt_email: email || undefined,
       description: 'Home Loopz order',
-      metadata: { cart: encodeCart(lines), email: email || '', site: 'homeloopz' },
+      // Stripe.js sets PaymentIntent.shipping from the Address or Express Checkout Element at confirm
+      // (a secret-key shipping value would lock it). The checked copy here is the fallback for CJ.
+      metadata: { cart: encodeCart(lines), email: email || '', site: 'homeloopz', ship: JSON.stringify(ship).slice(0, 500) },
     });
     return json(200, { clientSecret: pi.client_secret, id: pi.id, amount });
   } catch (e) {

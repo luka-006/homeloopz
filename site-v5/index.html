@@ -191,7 +191,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cart-note{font-size:14px;color:var(--muted)}
 .pay{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
 .pay.is-open{grid-template-rows:1fr}
-.pay[hidden],.pay-done[hidden],.pay-or[hidden],.pay-err[hidden]{display:none}
+#checkout[hidden],.pay[hidden],.pay-done[hidden],.pay-or[hidden],.pay-err[hidden]{display:none}
 .pay-inner{overflow:hidden;min-height:0;display:grid;gap:14px;padding-top:18px}
 .pay.is-open .pay-inner{animation:payIn .6s var(--ease) both}
 @keyframes payIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
@@ -658,7 +658,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="cart-foot" id="cartFoot" hidden>
           <div class="cart-sub"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
           <p class="cart-note" id="cartPackages" hidden>Items may arrive in separate packages.</p>
-          <p class="cart-note">Ships from a US warehouse in 3 to 7 days, with tracking. Shipping and tax are shown at checkout.</p>
+          <p class="cart-note">Ships from a US warehouse in 3 to 7 days, with tracking. Free US shipping.</p>
           <button type="button" id="checkout" class="btn btn-primary btn-block">Check out</button>
         </div>
         <div class="pay" id="pay" hidden>
@@ -2372,6 +2372,7 @@ HL.fontsReady.then(() => {
         throw { message: "The payment did not go through. You were not charged. Try another card." , server: true };
       })
       .catch(function (e) {
+        if (window.console) console.warn("checkout error", e && (e.code || e.type), e && e.message);
         setBusy(false);
         showErr(e && e.server ? (e.message || plain()) : plain(e));
         throw e;
@@ -2383,7 +2384,7 @@ HL.fontsReady.then(() => {
     if (typeof window.fbq === "function") { try { window.fbq("track", "Purchase", { value: total / 100, currency: "USD" }, { eventID: id }); } catch (e) {} }
     pay.hidden = true; pay.classList.remove("is-open"); foot.hidden = true;
     if (HL.clearCart) HL.clearCart();
-    foot.hidden = true; $("checkout").hidden = false;
+    foot.hidden = true; $("checkout").hidden = false; $("cartEmpty").hidden = true;
     done.hidden = false; done.focus();
     $("doneNum").textContent = "Order HL-" + id.slice(-8).toUpperCase();
     return fetch("/api/order?payment_intent=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (o) {
