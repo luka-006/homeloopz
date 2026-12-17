@@ -1518,6 +1518,8 @@ function start() {
   }
   const bandMats = BANDS.map(b => bandMaterial(b));
   const plainRed = bandMaterial(BANDS[1], true);
+  /* the hero band gets a glossier finish so it reads as a real rubber loop */
+  plainRed.roughness = 0.34; plainRed.clearcoat = 0.6; plainRed.clearcoatRoughness = 0.22; plainRed.envMapIntensity = 1.4;
   const black = new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
   const redRubber = new THREE.MeshPhysicalMaterial({ color: 0xd5311f, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.28 });
@@ -1930,14 +1932,15 @@ function start() {
   const FLOAT_SHAPE = { a: REST.a, r: 0.48, rMid: 0.42, w: 1, waist: 0 };
   const FLAT_SHAPE = { a: REST.a, r: REST.r, rMid: REST.rMid, w: 1, waist: 0 };
   let time = 0;
+  let tKitMax = 0;
   function heroPose(a, R) {
     if (a.isRed) {
       const fs = parseFloat(getComputedStyle(h1).fontSize), r2 = l2.getBoundingClientRect();
       const s = Math.max(0, sStretch.x), scroll = reduced() ? 0 : clamp01(scrollY / Math.max(1, heroEl.offsetHeight));
       const base = fs * 1.9, full = R.h1.width * 0.98;
       const total = base + (full - base) * s + innerWidth * 0.35 * scroll + sDrag.x * fs;
-      const wPx = 0.2 * fs * (1 - 0.1 * s - 0.25 * scroll);
-      const theta = 0.5 + pointer.y.x * 0.06, sn = Math.sin(theta), cs = Math.cos(theta);
+      const wPx = 0.55 * fs * (1 - 0.1 * s - 0.25 * scroll);
+      const theta = 1.05 + pointer.y.x * 0.06, sn = Math.sin(theta), cs = Math.cos(theta);
       const lh = l2.offsetHeight / fs, baseY = r2.top + ((lh - 1.088) / 2 + 0.878) * fs;
       const tf = baseY + 0.1 * fs + 0.5 * wPx * cs, tb = baseY - 0.62 * fs;
       const Dpx = camera.position.z / PX, H2 = innerHeight / 2;
@@ -2028,6 +2031,8 @@ function start() {
     /* scroll story weights */
     const stageDocTop = R.stage.top + scrollY;
     let tKit = clamp01(scrollY / Math.max(1, stageDocTop - vh * 0.16));
+    /* one way: once the bands have moved down toward the kits they stay there */
+    tKitMax = Math.max(tKitMax, tKit); tKit = tKitMax;
     const pBox = reduced() ? 1 : HL.progress(els.box, 0.95, 0.42);
     let tBox = clamp01(pBox / 0.42);
     let tHow = clamp01((vh * 0.8 - R.how.top) / (vh * 0.4));
