@@ -1,4 +1,5 @@
-// POST /api/stripe-webhook  (Stripe event: checkout.session.completed)
+// POST /api/stripe-webhook  (Stripe events: payment_intent.succeeded from the embedded checkout,
+// and checkout.session.completed from the older hosted checkout)
 // Verifies the Stripe signature on the raw body, then creates one CJ order per fulfilment group.
 // Stripe retries failed deliveries for up to 3 days; CJ refuses a repeated orderNumber,
 // so a retry never creates a second order.
@@ -20,6 +21,30 @@ export function shippingFrom(session) {
   const cd = session.customer_details || {};
   if (!sd || !sd.address) return null;
   return { name: sd.name || cd.name || '', address: sd.address, phone: cd.phone || '', email: cd.email || '' };
+}
+
+export function shippingFromIntent(pi) {
+  const s = pi.shipping;
+  if (!s || !s.address) return null;
+  return { name: s.name || '', address: s.address, phone: s.phone || '', email: pi.receipt_email || (pi.metadata && pi.metadata.email) || '' };
+}
+
+// Embedded checkout: one CJ order per fulfilment group, numbered <PaymentIntent id>-<group>.
+export function planFromIntent(pi) {
+  const lines = normalizeCart(decodeCart(pi.metadata && pi.metadata.cart));
+  const expected = lines.reduce((n, l) => n + l.price * l.qty, 0);
+  if (typeof pi.amount === 'number' && pi.amount !== expected) console.warn('amount mismatch', pi.id, pi.amount, expected);
+  const ship = shippingFromIntent(pi);
+  if (!ship) throw new Error(`No shipping address on ${pi.id}`);
+  const groups = cjGroups(lines);
+  return Object.keys(groups).sort().map(group => ({ orderNumber: `${pi.id}-${group}`, group, products: groups[group], ship }));
+}
+
+export async function fulfilIntent(pi) {
+  const autoPay = process.env.CJ_AUTO_PAY === 'true';
+  const results = [];
+  for (const o of planFromIntent(pi)) results.push(await createOrder({ ...o, autoPay }));
+  return results;
 }
 
 export async function fulfil(session) {
@@ -46,7 +71,7 @@ export async function fulfil(session) {
 
 export async function POST(request) {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!secret) return json(500, { error: 'Webhook secret is not set.' });
+  if (!secret) { console.error('STRIPE_WEBHOOK_SECRET is not set'); return json(500, { error: 'Webhook secret is not set.' }); }
   const sig = request.headers.get('stripe-signature');
   if (!sig) return json(400, { error: 'Missing signature.' });
   const raw = await request.text();
@@ -57,6 +82,18 @@ export async function POST(request) {
     return json(400, { error: 'Bad signature.' });
   }
   const type = event.type;
+  if (type === 'payment_intent.succeeded') {
+    const pi = event.data.object;
+    if (!process.env.CJ_API_KEY) console.error('CJ_API_KEY is not set: cannot send', pi.id, 'to CJ. Stripe will retry.');
+    try {
+      const orders = await fulfilIntent(pi);
+      console.log('cj orders', pi.id, JSON.stringify(orders));
+      return json(200, { received: true, orders });
+    } catch (e) {
+      console.error('fulfil failed', pi.id, e && e.message);
+      return json(500, { error: 'Fulfilment failed, will retry.' });
+    }
+  }
   if (type !== 'checkout.session.completed' && type !== 'checkout.session.async_payment_succeeded') {
     return json(200, { received: true, ignored: type });
   }

@@ -1,5 +1,8 @@
 {
   "buildCommand": "",
   "outputDirectory": "site-v5",
-  "framework": null
+  "framework": null,
+  "headers": [
+    { "source": "/fonts/(.*)", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] }
+  ]
 }

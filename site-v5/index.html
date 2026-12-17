@@ -189,6 +189,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cart-foot{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
 .cart-sub{display:flex;justify-content:space-between;font-stretch:125%;font-weight:760;font-size:20px;font-variant-numeric:tabular-nums}
 .cart-note{font-size:14px;color:var(--muted)}
+.pay{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--ease)}
+.pay.is-open{grid-template-rows:1fr}
+.pay[hidden],.pay-done[hidden],.pay-or[hidden],.pay-err[hidden]{display:none}
+.pay-inner{overflow:hidden;min-height:0;display:grid;gap:14px;padding-top:18px}
+.pay.is-open .pay-inner{animation:payIn .6s var(--ease) both}
+@keyframes payIn{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.pay-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:2px solid var(--ink);padding-top:16px}
+.pay-head h3,.pay-done h3{font-stretch:125%;font-weight:780;font-size:26px;letter-spacing:-.01em;margin:0}
+.pay-back{background:none;border:0;padding:6px 0;font:inherit;font-size:15px;text-decoration:underline;color:var(--ink);cursor:pointer}
+.pay-sum{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.pay-sum li{display:flex;justify-content:space-between;gap:12px}
+.pay-total{display:flex;justify-content:space-between;font-size:15px;color:var(--muted)}
+.pay-total-big{font-size:19px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:10px}
+.pay-or{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--muted);margin:2px 0}
+.pay-or::before,.pay-or::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.pay-el:empty{display:none}
+.pay-err{background:#fde8e6;border:2px solid #e3352a;border-radius:8px;padding:10px 14px;font-size:15px;color:#7a1d16}
+.pay-btn{position:relative}
+.pay-spin{display:none;width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+.pay-btn.is-busy .pay-btn-label{opacity:.75}
+.pay-btn.is-busy .pay-spin{display:inline-block}
+.pay-btn[disabled]{cursor:progress}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pay-done{display:grid;gap:12px;padding:22px 0 6px;border-top:2px solid var(--ink)}
+.pay-done:focus{outline:none}
+.done-loop{width:150px;height:76px}
+.done-loop path{fill:none;stroke:#e3352a;stroke-width:12;stroke-linecap:round;stroke-dasharray:640;stroke-dashoffset:640;animation:loopDraw 1.3s var(--ease) .1s forwards}
+@keyframes loopDraw{to{stroke-dashoffset:0}}
+.done-num{font-weight:700}
+@media (prefers-reduced-motion:reduce){.pay,.pay.is-open .pay-inner{transition:none;animation:none}.done-loop path{animation:none;stroke-dashoffset:0}}
 
 /* Rolling price digits */
 .roll{display:inline-flex;vertical-align:top}
@@ -630,7 +660,29 @@ button{font:inherit;color:inherit;cursor:pointer}
           <p class="cart-note" id="cartPackages" hidden>Items may arrive in separate packages.</p>
           <p class="cart-note">Ships from a US warehouse in 3 to 7 days, with tracking. Shipping and tax are shown at checkout.</p>
           <button type="button" id="checkout" class="btn btn-primary btn-block">Check out</button>
-          <p class="cart-note" id="checkoutNote" hidden>Checkout is not connected in this preview yet.</p>
+        </div>
+        <div class="pay" id="pay" hidden>
+          <div class="pay-inner">
+            <div class="pay-head"><h3>Checkout</h3><button type="button" class="pay-back" id="payBack">Back to cart</button></div>
+            <ul class="pay-sum" id="paySum"></ul>
+            <div class="pay-total"><span>Shipping</span><span>Free</span></div>
+            <div class="pay-total pay-total-big"><span>Total</span><span id="payTotal">$0.00</span></div>
+            <div id="express-checkout" class="pay-el"></div>
+            <p class="pay-or" id="payOr" hidden><span>or pay with card</span></p>
+            <div id="link-auth" class="pay-el"></div>
+            <div id="address-element" class="pay-el"></div>
+            <div id="payment-element" class="pay-el"></div>
+            <p class="pay-err" id="payErr" role="alert" hidden></p>
+            <button type="button" id="payBtn" class="btn btn-primary btn-block pay-btn"><span class="pay-btn-label">Pay</span><span class="pay-spin" aria-hidden="true"></span></button>
+            <p class="cart-note">Payments are handled by Stripe. We never see your card number. Free US shipping, 30-day returns.</p>
+          </div>
+        </div>
+        <div class="pay-done" id="payDone" hidden tabindex="-1">
+          <svg class="done-loop" viewBox="0 0 220 110" aria-hidden="true"><path d="M110 55 C 80 10, 20 10, 20 55 S 80 100, 110 55 S 200 10, 200 55 S 140 100, 110 55 Z"/></svg>
+          <h3>Order placed</h3>
+          <p class="done-num" id="doneNum"></p>
+          <ul class="pay-sum" id="doneItems"></ul>
+          <p>Check your email for tracking. Your kit ships from our US warehouse in 1 to 3 business days.</p>
         </div>
       </section>
     </div>
@@ -1106,6 +1158,7 @@ var CATALOG = {
     var products = {};
     cart.forEach(function (l) { l.components.forEach(function (c) { products[c.sku] = 1; }); });
     document.getElementById("cartPackages").hidden = Object.keys(products).length < 2;
+    if (HL.onCart) HL.onCart();
   }
   function addLine(line) {
     var k = lineKey(line), found = cart.filter(function (l) { return lineKey(l) === k; })[0];
@@ -1135,7 +1188,8 @@ var CATALOG = {
     setCount(cartCount()); bump();
     document.getElementById("cartStatus").textContent = "Added a hand grip to your cart";
   });
-  document.getElementById("checkout").addEventListener("click", function () { document.getElementById("checkoutNote").hidden = false; });
+  document.getElementById("checkout").addEventListener("click", function () { if (HL.openPay) HL.openPay(); });
+  HL.clearCart = function () { cart.length = 0; renderCart(); setCount(0); };
   HL.cartForCheckout = function () {
     return cart.map(function (l) { return { line: l.id, title: l.title, qty: l.qty, unitPrice: l.price, components: l.components.map(function (c) { return Object.assign({}, c, { qty: c.qty * l.qty }); }) }; });
   };
@@ -2207,6 +2261,189 @@ HL.fontsReady.then(() => {
   }
 });
 
+</script>
+<script>
+/* Embedded Stripe checkout. Prices are set on the server; the page only sends ids and quantities. */
+(function () {
+  var HL = window.HL || (window.HL = {});
+  var $ = function (id) { return document.getElementById(id); };
+  var pay = $("pay"), done = $("payDone"), foot = $("cartFoot"), errEl = $("payErr"), btn = $("payBtn");
+  var stripe = null, elements = null, addressEl = null, email = "", ready = null, busy = false;
+  var reduced = function () { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  var money = function (c) { return "$" + (c / 100).toFixed(2); };
+  function cents() { return (HL.cart || []).reduce(function (n, l) { return n + Math.round(l.price * 100) * l.qty; }, 0); }
+  function cartBody() { return (HL.cart || []).map(function (l) { return { type: l.type, id: l.id, rope: l.rope || "", qty: l.qty, unitPrice: l.price }; }); }
+  function showErr(msg) { errEl.textContent = msg; errEl.hidden = false; }
+  function clearErr() { errEl.hidden = true; errEl.textContent = ""; }
+  function setBusy(on) { busy = on; btn.disabled = on; btn.classList.toggle("is-busy", on); }
+  function summary(list) {
+    var ul = $("paySum"); ul.innerHTML = "";
+    (HL.cart || []).forEach(function (l) {
+      var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = l.title + (l.qty > 1 ? " x " + l.qty : ""); b.textContent = money(Math.round(l.price * 100) * l.qty);
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    $("payTotal").textContent = money(cents());
+    btn.querySelector(".pay-btn-label").textContent = "Pay " + money(cents());
+  }
+  function loadScript() {
+    return new Promise(function (res, rej) {
+      if (window.Stripe) return res();
+      var s = document.createElement("script"); s.src = "https://js.stripe.com/v3/"; s.onload = res; s.onerror = function () { rej(new Error("load")); };
+      document.head.appendChild(s);
+    });
+  }
+  var appearance = {
+    theme: "flat",
+    variables: { colorPrimary: "#1e1b16", colorBackground: "#ffffff", colorText: "#1e1b16", colorDanger: "#e3352a", colorTextSecondary: "#5f594e",
+      fontFamily: "Archivo, system-ui, sans-serif", fontSizeBase: "16px", borderRadius: "8px", spacingUnit: "4px", focusBoxShadow: "0 0 0 3px #ffd23f", focusOutline: "2px solid #1e1b16" },
+    rules: {
+      ".Input": { border: "2px solid #1e1b16", boxShadow: "none", padding: "12px" },
+      ".Input:focus": { boxShadow: "0 0 0 3px #ffd23f" },
+      ".Input--invalid": { borderColor: "#e3352a" },
+      ".Label": { fontWeight: "600", marginBottom: "6px" },
+      ".Tab": { border: "2px solid #1e1b16", boxShadow: "none" },
+      ".Tab--selected": { backgroundColor: "#ffd23f", borderColor: "#1e1b16", color: "#1e1b16" },
+      ".Tab:focus": { boxShadow: "0 0 0 3px #ffd23f" }
+    }
+  };
+  function init() {
+    if (ready) return ready;
+    ready = fetch("/api/config").then(function (r) { return r.json(); }).then(function (cfg) {
+      if (!cfg.publishableKey) throw new Error("config");
+      return loadScript().then(function () {
+        stripe = window.Stripe(cfg.publishableKey);
+        elements = stripe.elements({ mode: "payment", amount: Math.max(50, cents()), currency: "usd", appearance: appearance,
+          fonts: [{ family: "Archivo", src: "url(" + location.origin + "/fonts/archivo.woff2)", weight: "400 800" }] });
+        var express = elements.create("expressCheckout", { buttonHeight: 52, buttonType: { applePay: "buy", googlePay: "buy" } });
+        express.on("ready", function (e) {
+          var any = e.availablePaymentMethods && Object.keys(e.availablePaymentMethods).some(function (k) { return e.availablePaymentMethods[k]; });
+          $("express-checkout").hidden = !any; $("payOr").hidden = !any;
+        });
+        express.on("click", function (e) {
+          e.resolve({ emailRequired: true, phoneNumberRequired: true, shippingAddressRequired: true, allowedShippingCountries: ["US"],
+            shippingRates: [{ id: "free", displayName: "Free US shipping", amount: 0 }] });
+        });
+        express.on("shippingaddresschange", function (e) { e.resolve(); });
+        express.on("confirm", function (e) {
+          var b = e.billingDetails || {}, sh = e.shippingAddress || {};
+          var addr = sh.address || b.address || {};
+          elements.submit().then(function (r) {
+            if (r.error) throw r.error;
+            return complete({ name: sh.name || b.name, phone: b.phone, address: Object.assign({}, addr, { country: addr.country || "US" }) }, b.email, true);
+          }).catch(function (err) { if (err && err.type === "validation_error") showErr(err.message); });
+        });
+        express.mount("#express-checkout");
+        var link = elements.create("linkAuthentication");
+        link.on("change", function (e) { email = (e.value && e.value.email) || ""; });
+        link.mount("#link-auth");
+        addressEl = elements.create("address", { mode: "shipping", allowedCountries: ["US"], fields: { phone: "always" }, validation: { phone: { required: "always" } } });
+        addressEl.mount("#address-element");
+        elements.create("payment", { layout: "tabs", wallets: { applePay: "never", googlePay: "never" } }).mount("#payment-element");
+      });
+    }).catch(function () {
+      ready = null;
+      showErr("Checkout could not load. Check your connection and try again.");
+      throw new Error("init");
+    });
+    return ready;
+  }
+  function plain(err) {
+    if (!err) return "Something went wrong. You were not charged. Try again.";
+    if (err.type === "card_error" || err.type === "validation_error") return err.message;
+    return "Something went wrong. You were not charged. Try again.";
+  }
+  function complete(ship, mail, fromExpress) {
+    clearErr();
+    if (!fromExpress) setBusy(true);
+    var amount = cents();
+    return fetch("/api/create-payment-intent", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cart: cartBody(), shipping: ship, email: mail || "" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw { message: j.error || "", server: true }; return j; }); })
+      .then(function (j) {
+        if (j.amount !== amount) throw { message: "Prices changed. Reload the page and try again.", server: true };
+        return stripe.confirmPayment({ elements: elements, clientSecret: j.clientSecret, redirect: "if_required",
+          confirmParams: { return_url: location.origin + location.pathname + "#cart" } });
+      })
+      .then(function (res) {
+        if (res.error) throw res.error;
+        var pi = res.paymentIntent;
+        if (pi && (pi.status === "succeeded" || pi.status === "processing")) return finish(pi.id);
+        throw { message: "The payment did not go through. You were not charged. Try another card." , server: true };
+      })
+      .catch(function (e) {
+        setBusy(false);
+        showErr(e && e.server ? (e.message || plain()) : plain(e));
+        throw e;
+      });
+  }
+  function finish(id) {
+    setBusy(false);
+    var total = cents();
+    if (typeof window.fbq === "function") { try { window.fbq("track", "Purchase", { value: total / 100, currency: "USD" }, { eventID: id }); } catch (e) {} }
+    pay.hidden = true; pay.classList.remove("is-open"); foot.hidden = true;
+    if (HL.clearCart) HL.clearCart();
+    foot.hidden = true; $("checkout").hidden = false;
+    done.hidden = false; done.focus();
+    $("doneNum").textContent = "Order HL-" + id.slice(-8).toUpperCase();
+    return fetch("/api/order?payment_intent=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (o) {
+      if (o.orderNumber) $("doneNum").textContent = "Order " + o.orderNumber + (o.email ? ", receipt sent to " + o.email : "");
+      var ul = $("doneItems"); ul.innerHTML = "";
+      (o.items || []).forEach(function (it) {
+        var li = document.createElement("li"), a = document.createElement("span"), b = document.createElement("span");
+        a.textContent = it.name + (it.qty > 1 ? " x " + it.qty : ""); b.textContent = it.price != null ? "$" + (it.price * it.qty).toFixed(2) : "";
+        li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+      });
+      if (o.total) { var li = document.createElement("li"); li.innerHTML = "<b>Total</b><b>$" + o.total.toFixed(2) + "</b>"; ul.appendChild(li); }
+    }).catch(function () {});
+  }
+  HL.openPay = function () {
+    if (!(HL.cart || []).length) return;
+    clearErr(); summary();
+    done.hidden = true; pay.hidden = false;
+    requestAnimationFrame(function () { pay.classList.add("is-open"); });
+    if (typeof window.fbq === "function") { try { window.fbq("track", "InitiateCheckout", { value: cents() / 100, currency: "USD" }); } catch (e) {} }
+    $("checkout").hidden = true;
+    init().catch(function () {});
+    setTimeout(function () { pay.scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "start" }); }, 80);
+  };
+  function closePay() { pay.classList.remove("is-open"); pay.hidden = true; $("checkout").hidden = false; clearErr(); }
+  $("payBack").addEventListener("click", closePay);
+  HL.onCart = function () {
+    if ((HL.cart || []).length && !done.hidden) done.hidden = true;
+    if (pay.hidden) return;
+    if (!(HL.cart || []).length) { closePay(); return; }
+    summary();
+    if (elements) elements.update({ amount: Math.max(50, cents()) });
+  };
+  btn.addEventListener("click", function () {
+    if (busy) return;
+    if (!elements) { init().catch(function () {}); return; }
+    clearErr(); setBusy(true);
+    elements.submit().then(function (r) {
+      if (r.error) throw r.error;
+      return addressEl.getValue();
+    }).then(function (a) {
+      if (!a.complete) throw { type: "validation_error", message: "Finish the shipping address." };
+      if (!email) throw { type: "validation_error", message: "Add your email so we can send the receipt and tracking." };
+      var v = a.value;
+      return complete({ name: v.name, phone: v.phone, address: v.address }, email, false);
+    }).catch(function (e) {
+      setBusy(false);
+      if (e && (e.type === "validation_error" || e.type === "card_error")) showErr(e.message);
+    });
+  });
+  /* back from a redirect (some banks ask for an extra check) */
+  var q = new URLSearchParams(location.search);
+  if (q.get("payment_intent") && q.get("redirect_status") === "succeeded") {
+    var id = q.get("payment_intent");
+    history.replaceState(null, "", location.pathname + "#cart");
+    setTimeout(function () { finish(id); var c = $("cart"); if (c) c.scrollIntoView(); }, 300);
+  } else if (q.get("redirect_status") === "failed") {
+    history.replaceState(null, "", location.pathname + "#cart");
+    setTimeout(function () { HL.openPay && HL.openPay(); showErr("The payment did not go through. You were not charged. Try another card."); }, 300);
+  }
+})();
 </script>
 </body>
 </html>
