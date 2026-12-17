@@ -3,6 +3,27 @@
   "outputDirectory": "site-v5",
   "framework": null,
   "headers": [
-    { "source": "/fonts/(.*)", "headers": [ { "key": "Access-Control-Allow-Origin", "value": "*" } ] }
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/plan/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ]
+    }
   ]
 }

@@ -215,6 +215,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pay-done{display:grid;gap:12px;padding:22px 0 6px;border-top:2px solid var(--ink)}
 .pay-done:focus{outline:none}
 .done-loop{width:150px;height:76px}
+.plan-dl{margin:14px 0 16px;text-decoration:none;display:flex;justify-content:center}
 .done-loop path{fill:none;stroke:#e3352a;stroke-width:12;stroke-linecap:round;stroke-dasharray:640;stroke-dashoffset:640;animation:loopDraw 1.3s var(--ease) .1s forwards}
 @keyframes loopDraw{to{stroke-dashoffset:0}}
 .done-num{font-weight:700}
@@ -593,7 +594,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="wrap shop-grid">
     <div class="shop-head">
       <h2 id="buyTitle" class="wipe">Pick your kit</h2>
-      <p class="buy-lede">Every kit has five TPE loop bands, a carry bag and the 30-day program with videos of every move.</p>
+      <p class="buy-lede">Every kit has five TPE loop bands, a carry bag and the 30-day program as a printable PDF.</p>
     </div>
     <div class="gallery">
       <div class="stage" id="stage" data-sets="1">
@@ -682,6 +683,8 @@ button{font:inherit;color:inherit;cursor:pointer}
           <h3>Order placed</h3>
           <p class="done-num" id="doneNum"></p>
           <ul class="pay-sum" id="doneItems"></ul>
+          <p>Your 30-day plan is ready now. Save it to your phone or print it, and start on day 1 when your bands arrive.</p>
+          <a class="btn btn-primary btn-block plan-dl" href="/plan/269abcdafd1a84aa/home-loopz-30-day-plan.pdf" download="Home Loopz 30-Day Plan.pdf" target="_blank" rel="noopener">Download your 30-day plan (PDF)</a>
           <p>Check your email for tracking. Your kit ships from our US warehouse in 1 to 3 business days.</p>
         </div>
       </section>
@@ -718,7 +721,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div><dt>Material</dt><dd>TPE (latex-free), per manufacturer</dd></div>
         <div><dt>Levels</dt><dd>X-Light, Light, Medium, Heavy, X-Heavy, printed on each band</dd></div>
         <div><dt>Bag</dt><dd>Black drawstring carry bag</dd></div>
-        <div><dt>Program</dt><dd>30 home workouts as a PDF, about 10 minutes each, with QR codes to videos</dd></div>
+        <div><dt>Program</dt><dd>30 home workouts as a PDF, about 10 minutes each, with every move explained step by step</dd></div>
         <div><dt>Care</dt><dd>Check bands before each use and replace any that are nicked or torn. Don't overstretch them.</dd></div>
       </dl>
     </div>
@@ -755,7 +758,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <ol class="steps">
         <li class="step"><p class="step-n" aria-hidden="true">1</p><div><h3>Start light</h3><p>Pick green or blue for your first week. The colors go from light to heavy.</p>
           <div class="swatches" aria-hidden="true"><i style="background:#3bbf3a"></i><i style="background:#1f3fb4"></i><i style="background:#f6d01f"></i><i style="background:#e3241c"></i><i style="background:#1d1d20"></i></div></div></li>
-        <li class="step"><p class="step-n" aria-hidden="true">2</p><div><h3>Do the day</h3><p>Open the program, scan the QR code and follow the moves for about 10 minutes.</p></div></li>
+        <li class="step"><p class="step-n" aria-hidden="true">2</p><div><h3>Do the day</h3><p>Open the program and follow the day's four moves for about 10 minutes.</p></div></li>
         <li class="step"><p class="step-n" aria-hidden="true">3</p><div><h3>Move up a color</h3><p>When a band feels easy, switch to the next one. Keep going to day 30.</p></div></li>
       </ol>
     </div>
@@ -816,7 +819,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </details>
 <details class="faq-item">
   <summary>How do I get the 30-day program?</summary>
-  <p>The program is a PDF that comes with every kit. Each workout has a QR code that opens short videos of the moves on your phone.</p>
+  <p>The program is a PDF you can download right after checkout. Each day lists four moves, and every move is explained step by step with form tips and an easier and harder version.</p>
 </details>
 <details class="faq-item">
   <summary>When will my order arrive?</summary>
@@ -877,7 +880,7 @@ var CATALOG = {
         { id: "gray-pink", label: "Gray and pink", swatch: ["#8e9094", "#f2a6b8"], img: "rope-gray-pink", cut: "cut-rope-gray-pink", kitImg: "kit-full-gray-pink", supplierImage: "raw/rope/01", vid: null },
         { id: "gray-blue", label: "Gray and blue", swatch: ["#8e9094", "#7cc8e6"], img: "rope-gray-blue", cut: "cut-rope-gray-blue", kitImg: "kit-full-gray-blue", supplierImage: "raw/rope/05", vid: null }
       ] },
-    program: { name: "30-day program (PDF)", short: "30-day program with videos", digital: true }
+    program: { name: "30-day program (PDF)", short: "30-day program (PDF)", digital: true }
   },
   kits: [
     { id: "starter", name: "Starter", label: "Starter kit", price: 24.99, img: "kit-starter", sets: 1,
