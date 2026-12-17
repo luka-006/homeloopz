@@ -84,6 +84,13 @@ export async function POST(request) {
     return json(400, { error: 'Bad signature.' });
   }
   const type = event.type;
+  // Safety: test-mode payments never create CJ orders unless CJ_TEST_ORDERS=true is set on purpose.
+  if (!event.livemode && process.env.CJ_TEST_ORDERS !== 'true' && type === 'payment_intent.succeeded') {
+    const pi = event.data.object;
+    try { await sendOrderEmail(pi); } catch (e) { console.error('order email error', pi.id, e && e.message); }
+    console.log('test mode: no CJ order for', pi.id, JSON.stringify(planFromIntent(pi).map(o => ({ orderNumber: o.orderNumber, products: o.products }))));
+    return json(200, { received: true, test: true, cj: 'skipped in test mode' });
+  }
   if (type === 'payment_intent.succeeded') {
     const pi = event.data.object;
     if (!process.env.CJ_API_KEY) console.error('CJ_API_KEY is not set: cannot send', pi.id, 'to CJ. Stripe will retry.');
