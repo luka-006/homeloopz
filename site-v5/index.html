@@ -783,7 +783,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   function rest(){E.x=A.x+L0;E.y=A.y;V.x=V.y=0;q=qv=0;}
   function size(){
     var r=cv.getBoundingClientRect(); if(!r.width) return;
-    W=r.width; D=Math.min(3,window.devicePixelRatio||1);
+    W=r.width; D=Math.min(2,window.devicePixelRatio||1);
     cv.width=lay.width=Math.round(W*D); cv.height=lay.height=Math.round(H*D);
     A.x=30; A.y=H/2; L0=Math.round(Math.min(W*0.4,200)); rest(); draw();
   }
@@ -1475,6 +1475,8 @@ var CATALOG = {
   /* every animation is trigger-once and time-based: when an element first comes into view it
      plays by itself for DUR ms and then stays in its final state; scrolling never moves it again */
   var progT = new WeakMap(), DUR = 1300;
+  /* write a DOM attribute only when it changes, so settled animations stop invalidating layout on scroll */
+  function setA(el, k, v) { var c = el.__hlA || (el.__hlA = {}); if (c[k] !== v) { c[k] = v; el.setAttribute(k, v); } }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   function kick() { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }
   function playOnce(key, entered, dur) {
@@ -1554,8 +1556,8 @@ var CATALOG = {
     HL.howP = p;
     var day = Math.max(1, Math.round(1 + p * 29));
     var H = 40, x = (day - 1) / 29 * track.clientWidth, W = Math.max(H * 1.4, 12 + x + 14);
-    progSvg.setAttribute("width", W.toFixed(1)); progSvg.setAttribute("height", H); progSvg.setAttribute("viewBox", "0 0 " + W.toFixed(1) + " " + H);
-    progPath.setAttribute("d", stretchPath(W, H, H * (0.3 - 0.12 * p)));
+    setA(progSvg, "width", W.toFixed(1)); setA(progSvg, "height", String(H)); setA(progSvg, "viewBox", "0 0 " + W.toFixed(1) + " " + H);
+    setA(progPath, "d", stretchPath(W, H, H * (0.3 - 0.12 * p)));
     if (day !== lastDay) {
       dayNum.textContent = "Day " + day;
       marks.forEach(function (m) { m.el.classList.toggle("on", day >= m.day); });
@@ -1609,9 +1611,10 @@ var CATALOG = {
       var full = d.el.clientWidth - 2 * pad, p = reduced() ? 1 : progress(d.el, 1.0, 0.35);
       var e = 1 - Math.pow(1 - Math.min(1, p * 1.25), 3);
       var w = Math.max(60, full * (0.16 + 0.84 * e)), H = 22;
-      d.el.style.setProperty("--w", w.toFixed(1) + "px");
-      d.svg.setAttribute("width", (w + 12).toFixed(1)); d.svg.setAttribute("height", H); d.svg.setAttribute("viewBox", "0 0 " + (w + 12).toFixed(1) + " " + H);
-      d.path.setAttribute("d", stretchPath(w + 12, H, H * (0.32 - 0.14 * e)));
+      var ws = w.toFixed(1) + "px";
+      if (d.w !== ws) { d.w = ws; d.el.style.setProperty("--w", ws); }
+      setA(d.svg, "width", (w + 12).toFixed(1)); setA(d.svg, "height", String(H)); setA(d.svg, "viewBox", "0 0 " + (w + 12).toFixed(1) + " " + H);
+      setA(d.path, "d", stretchPath(w + 12, H, H * (0.32 - 0.14 * e)));
     });
   }
 
@@ -1702,39 +1705,45 @@ function start() {
   const reduced = () => HL.reduced();
   const isMobile = () => mobileMQ.matches;
 
+  /* phones and touch tablets get a lighter renderer: standard materials, no shadow map, smaller textures */
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const LITE = coarse || isMobile();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   if (!renderer.getContext()) throw new Error('no webgl');
-  const dprCap = () => Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 2);
+  renderer.debug.checkShaderErrors = false;
+  const dprCap = () => Math.min(window.devicePixelRatio || 1, (isMobile() || coarse) ? 1.5 : 2);
   renderer.setPixelRatio(dprCap());
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setClearColor(0x000000, 0);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.info.autoReset = false;
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.62;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, LITE ? { size: 128 } : {}).texture;
+  scene.environmentIntensity = LITE ? 0.68 : 0.62;
   pmrem.dispose();
   const LDIR = new THREE.Vector3(-0.3, 0.5, 1.6).normalize();
   const key = new THREE.DirectionalLight(0xffffff, 1.05);
-  key.castShadow = true;
+  key.castShadow = !LITE;
   key.shadow.mapSize.setScalar(isMobile() ? 1024 : 2048);
   key.shadow.radius = isMobile() ? 4 : 6;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xfff4e0, 0.45); rim.position.set(4, 3, -4); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xfff4e0, 0.45); rim.position.set(4, 3, -4); if (!LITE) scene.add(rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 1000);
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x3a2f1f, opacity: 0.16, depthWrite: false }));
   catcher.receiveShadow = true; catcher.renderOrder = 1;
-  scene.add(catcher);
+  /* LITE: the shadow-map catcher is replaced by soft blob shadows (see updateBlobs); it only keeps the plane depth */
+  if (!LITE) scene.add(catcher);
 
   /* ================= materials ================= */
-  const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const maxAniso = Math.min(LITE ? 4 : 8, renderer.capabilities.getMaxAnisotropy());
+  const warmTex = [];
   const BANDS = [
     { key: 'black', name: 'X-Heavy', level: 5, color: '#1d1d20', give: 0.26 },
     { key: 'red', name: 'Heavy', level: 4, color: '#e3241c', give: 0.4 },
@@ -1746,7 +1755,8 @@ function start() {
   const REST = { a: 2.3, r: 0.11, rMid: 0.025, w: 1, t: 0.016 };
   const PRINT_U = 0.095, TEXT_U = 0.055;
   function bandTexture(b, plain) {
-    const W = 2048, H = 300, c = document.createElement('canvas'); c.width = W; c.height = H;
+    /* the plain band has no print, so a narrow strip is enough (the shading runs top to bottom only) */
+    const W = plain ? 64 : (LITE ? 1024 : 2048), H = LITE ? 150 : 300, c = document.createElement('canvas'); c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = b.color; g.fillRect(0, 0, W, H);
     const lg = g.createLinearGradient(0, 0, 0, H);
@@ -1764,11 +1774,19 @@ function start() {
       g.font = '500 ' + Math.round(H * 0.13) + 'px Archivo, Arial, sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.name, 0, 0); g.restore();
     }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; warmTex.push(t); return t;
+  }
+  /* LITE: same colours and roughness on MeshStandardMaterial, without sheen and clearcoat lobes */
+  function phys(o) {
+    if (!LITE) return new THREE.MeshPhysicalMaterial(o);
+    const s = Object.assign({}, o), cc = s.clearcoat || 0;
+    ['sheen', 'sheenRoughness', 'sheenColor', 'clearcoat', 'clearcoatRoughness'].forEach(k => delete s[k]);
+    if (cc) s.roughness = (s.roughness ?? 1) * (1 - 0.3 * cc);
+    return new THREE.MeshStandardMaterial(s);
   }
   function bandMaterial(b, plain) {
     const dark = b.key === 'black';
-    return new THREE.MeshPhysicalMaterial({
+    return phys({
       map: bandTexture(dark ? Object.assign({}, b, { color: '#0c0c0e' }) : b, plain), roughness: dark ? 0.44 : 0.42, metalness: 0,
       sheen: dark ? 0.18 : 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color(dark ? 0x4a4a52 : 0x5e5e5e),
       clearcoat: dark ? 0.22 : 0.32, clearcoatRoughness: 0.34, envMapIntensity: dark ? 0.62 : 1.25
@@ -1777,15 +1795,17 @@ function start() {
   const bandMats = BANDS.map(b => bandMaterial(b));
   const plainRed = bandMaterial(BANDS[1], true);
   /* the hero band gets a glossier finish so it reads as a real rubber loop */
-  plainRed.roughness = 0.34; plainRed.clearcoat = 0.6; plainRed.clearcoatRoughness = 0.22; plainRed.envMapIntensity = 1.4;
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-  const redRubber = new THREE.MeshPhysicalMaterial({ color: 0xd5311f, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
+  if (LITE) plainRed.roughness = 0.28;
+  else { plainRed.roughness = 0.34; plainRed.clearcoat = 0.6; plainRed.clearcoatRoughness = 0.22; }
+  plainRed.envMapIntensity = 1.4;
+  const black = phys({ color: 0x1a1a1c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
+  const redRubber = phys({ color: 0xd5311f, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.28 });
-  const orange = new THREE.MeshPhysicalMaterial({ color: 0xf0591f, roughness: 0.45, clearcoat: 0.3 });
-  const fabric = new THREE.MeshPhysicalMaterial({ color: 0x0f0f11, roughness: 0.68, sheen: 0.8, sheenColor: new THREE.Color(0x4a4a52), sheenRoughness: 0.38, envMapIntensity: 0.7 });
+  const orange = phys({ color: 0xf0591f, roughness: 0.45, clearcoat: 0.3 });
+  const fabric = phys({ color: 0x0f0f11, roughness: 0.68, sheen: 0.8, sheenColor: new THREE.Color(0x4a4a52), sheenRoughness: 0.38, envMapIntensity: 0.7 });
   const cord = new THREE.MeshStandardMaterial({ color: 0x2e2e34, roughness: 0.55 });
-  const handleMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35 });
-  const ropeMat = new THREE.MeshPhysicalMaterial({ color: 0x2a86d8, roughness: 0.5, metalness: 0 });
+  const handleMat = phys({ vertexColors: true, roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.35 });
+  const ropeMat = phys({ color: 0x2a86d8, roughness: 0.5, metalness: 0 });
 
   /* ================= flat loop band geometry (from v3/v4) ================= */
   class LoopStrip {
@@ -1807,6 +1827,7 @@ function start() {
       this.geo.setAttribute('uv', new THREE.BufferAttribute(this.uv, 2));
       this.geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10);
       this.key = '';
+      if (LITE) this.bx = [0, 0, 0, 0, 0, 0];
       this.update({});
       this.fixWinding();
     }
@@ -1825,6 +1846,11 @@ function start() {
       for (let i = 0; i < nFold; i++, k++) { const th = -Math.PI / 2 - Math.PI * (i / nFold); cx[k] = -a + r * Math.cos(th); cz[k] = z0 + r * Math.sin(th); side[k] = 0; }
       const seg = this.seg; let L = 0;
       for (let i = 0; i < N; i++) { const j = (i + 1) % N; seg[i] = Math.hypot(cx[j] - cx[i], cz[j] - cz[i]); L += seg[i]; }
+      if (this.bx) {
+        let x0 = 1e9, x1 = -1e9, z0b = 1e9, z1b = -1e9;
+        for (let i = 0; i < N; i++) { if (cx[i] < x0) x0 = cx[i]; if (cx[i] > x1) x1 = cx[i]; if (cz[i] < z0b) z0b = cz[i]; if (cz[i] > z1b) z1b = cz[i]; }
+        const bx = this.bx; bx[0] = x0; bx[1] = x1; bx[2] = -w0 / 2; bx[3] = w0 / 2; bx[4] = z0b; bx[5] = z1b;
+      }
       if (!this.uDone) { let s = 0; for (let i = 0; i < N; i++) { this.u[i] = s / L; s += seg[i]; } this.uDone = true; }
       const runSeg = (2 * a) / nRun, foldSeg = (Math.PI * r) / nFold;
       const baseSeg = (i) => side[i] === 0 ? foldSeg : runSeg;
@@ -2046,7 +2072,7 @@ function start() {
   BANDS.forEach((b, i) => {
     for (const set of [1, 2]) {
       const isRed = b.key === 'red' && set === 1;
-      const strip = new LoopStrip(isRed ? 90 : 36, isRed ? 24 : 12);
+      const strip = LITE ? new LoopStrip(isRed ? 64 : 28, isRed ? 18 : 10) : new LoopStrip(isRed ? 90 : 36, isRed ? 24 : 12);
       const m = new THREE.Mesh(strip.geo, bandMats[i]); m.castShadow = true;
       const a = makeActor(b.key + set, 'band', m, { band: b, strip, set, order: i, mesh: m });
       if (isRed) { a.isRed = true; strips.red = a; }
@@ -2055,13 +2081,104 @@ function start() {
   let bag1 = null, bag2 = null, grip = null, rope = null;
   /* accents for the quieter sections */
   const accents = [['shipTitle', 4, 0.34], ['faqTitle', 3, -0.4]].map(([target, bi, tilt]) => {
-    const strip = new LoopStrip(30, 12); strip.update({ r: 0.5, rMid: 0.42 });
+    const strip = LITE ? new LoopStrip(24, 10) : new LoopStrip(30, 12); strip.update({ r: 0.5, rMid: 0.42 });
     const m = new THREE.Mesh(strip.geo, bandMats[bi]); m.castShadow = true;
     return makeActor('accent-' + target, 'accent', m, { strip, target: document.getElementById(target), tilt });
   });
   /* proxy band for add to cart when the flat-lay is off screen */
-  const proxyStrip = new LoopStrip(30, 12);
+  const proxyStrip = LITE ? new LoopStrip(24, 10) : new LoopStrip(30, 12);
   const proxy = makeActor('proxy', 'proxy', new THREE.Mesh(proxyStrip.geo, plainRed), { strip: proxyStrip });
+
+  /* ================= LITE blob shadows =================
+     Each caster gets one soft quad on the catcher plane: its local box is projected along the key light,
+     fitted with an ellipse (a ring for open bands) and blurred more the further the object floats. */
+  const blobs = [];
+  if (LITE) scene.matrixWorldAutoUpdate = false;
+  const blobGeo = new THREE.PlaneGeometry(2, 2);
+  const BLOB_VS = 'uniform vec2 uHalf; uniform float uSoft; varying vec2 vP;' +
+    'void main(){ vP = position.xy * (uHalf + vec2(uSoft)); gl_Position = projectionMatrix * modelViewMatrix * vec4(vP, 0.0, 1.0); }';
+  /* t runs 0..1 along each ray from the core curve (h - soft) to the outer curve (h + soft), so the
+     blob always fades to zero inside its quad */
+  const BLOB_FS = 'uniform vec2 uHalf; uniform vec2 uInner; uniform float uSoft; uniform float uN; uniform float uOp; varying vec2 vP;' +
+    'float nrm(vec2 p, vec2 h){ vec2 q = abs(p) / max(h, vec2(1e-4)); return pow(pow(q.x, uN) + pow(q.y, uN), 1.0 / uN); }' +
+    'float ramp(vec2 p, vec2 h){ float ki = nrm(p, max(h - vec2(uSoft), vec2(1e-4))), ko = nrm(p, h + vec2(uSoft));' +
+    ' return clamp((ki - 1.0) * ko / max(ki - ko, 1e-5), 0.0, 1.0); }' +
+    'void main(){ float a = 1.0 - smoothstep(0.0, 1.0, ramp(vP, uHalf));' +
+    'if (uInner.y > 0.0) a *= smoothstep(0.0, 1.0, ramp(vP, uInner));' +
+    'gl_FragColor = vec4(0.227, 0.184, 0.122, a * uOp); }';
+  function addBlob(actor, obj, box, opts = {}) {
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { uHalf: { value: new THREE.Vector2(1, 1) }, uInner: { value: new THREE.Vector2(0, 0) }, uSoft: { value: 0.05 }, uN: { value: opts.n || 2.4 }, uOp: { value: 0.16 } },
+      vertexShader: BLOB_VS, fragmentShader: BLOB_FS, transparent: true, depthWrite: false
+    });
+    const m = new THREE.Mesh(blobGeo, mat);
+    m.matrixAutoUpdate = false; m.frustumCulled = false; m.renderOrder = 1; m.visible = false;
+    scene.add(m);
+    blobs.push({ actor, obj, box, ring: !!opts.ring, seg: opts.seg || null, m, u: mat.uniforms });
+  }
+  function geoBox(...geos) {
+    const b = new THREE.Box3();
+    geos.forEach(g => { g.computeBoundingBox(); b.union(g.boundingBox); });
+    return [b.min.x, b.max.x, b.min.y, b.max.y, b.min.z, b.max.z];
+  }
+  const _c = new THREE.Vector3(), _d = new THREE.Vector3();
+  /* rope cord: a capsule blob per stretch of the curve */
+  function segBlob(b, zc, Lx, Ly) {
+    const m = b.m, pts = b.seg.pts, i0 = b.seg.i0 * 3, i1 = b.seg.i1 * 3, W = b.obj.matrixWorld;
+    _c.set(pts[i0], pts[i0 + 1], pts[i0 + 2]).applyMatrix4(W); _d.set(pts[i1], pts[i1 + 1], pts[i1 + 2]).applyMatrix4(W);
+    const dz0 = _c.z - zc, dz1 = _d.z - zc;
+    if (dz0 <= 0 || dz1 <= 0) { m.visible = false; return; }
+    const x0 = _c.x - Lx * dz0, y0 = _c.y - Ly * dz0, x1 = _d.x - Lx * dz1, y1 = _d.y - Ly * dz1;
+    const r = (b.obj.userData.ropeR || b.seg.r) * W.getMaxScaleOnAxis(), dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-6;
+    const soft = (2.5 + 0.06 * (dz0 + dz1) / 2 / PX) * PX, c = dx / len, sn = dy / len, k = (camera.position.z - zc) / camera.position.z;
+    const ext = len / 2 + r + soft, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+    if (Math.abs(mx) - ext > viewW * k || Math.abs(my) - ext > viewH * k) { m.visible = false; return; }
+    b.u.uHalf.value.set(len / 2 + r, r); b.u.uInner.value.set(0, 0); b.u.uSoft.value = soft;
+    b.u.uOp.value = 0.16 * Math.min(1, Math.max(0.4, 1.1 * r / soft));
+    m.matrix.set(c, -sn, 0, mx, sn, c, 0, my, 0, 0, 1, zc + 0.002, 0, 0, 0, 1);
+    m.matrixWorld.copy(m.matrix); m.visible = true;
+  }
+  let viewW = 1, viewH = 1;
+  function updateBlobs() {
+    /* LITE turns off the renderer's own pass (scene.matrixWorldAutoUpdate), so this is the only one per frame */
+    scene.updateMatrixWorld();
+    if (!blobs.length) return;
+    viewW = innerWidth * PX / 2; viewH = innerHeight * PX / 2;
+    const zc = catcher.position.z, Lx = LDIR.x / LDIR.z, Ly = LDIR.y / LDIR.z;
+    for (const b of blobs) {
+      const m = b.m;
+      if (!b.actor.holder.visible || !b.obj.visible) { m.visible = false; continue; }
+      if (b.seg) { segBlob(b, zc, Lx, Ly); continue; }
+      const bx = b.box, e = b.obj.matrixWorld.elements;
+      const hx = (bx[1] - bx[0]) / 2, hy = (bx[3] - bx[2]) / 2, hz = (bx[5] - bx[4]) / 2;
+      _c.set((bx[0] + bx[1]) / 2, (bx[2] + bx[3]) / 2, (bx[4] + bx[5]) / 2).applyMatrix4(b.obj.matrixWorld);
+      const dz = _c.z - zc;
+      if (dz <= 0) { m.visible = false; continue; }
+      /* box axes, projected onto the catcher along the light */
+      const xx = (e[0] - Lx * e[2]) * hx, xy = (e[1] - Ly * e[2]) * hx;
+      const yx = (e[4] - Lx * e[6]) * hy, yy = (e[5] - Ly * e[6]) * hy;
+      const zx = (e[8] - Lx * e[10]) * hz, zy = (e[9] - Ly * e[10]) * hz;
+      /* rings: fit the loop centre line (x, z axes), then widen by the ribbon (y axis) */
+      let mxx = xx * xx + zx * zx, mxy = xx * xy + zx * zy, myy = xy * xy + zy * zy;
+      if (!b.ring) { mxx += yx * yx; mxy += yx * yy; myy += yy * yy; }
+      const tr = (mxx + myy) / 2, disc = Math.sqrt(Math.max(0, tr * tr - (mxx * myy - mxy * mxy)));
+      const phi = 0.5 * Math.atan2(2 * mxy, mxx - myy), c = Math.cos(phi), sn = Math.sin(phi);
+      let A = Math.sqrt(tr + disc), B = Math.sqrt(Math.max(0, tr - disc)), iA = 0, iB = 0;
+      if (b.ring) {
+        const d1 = Math.abs(yx * c + yy * sn), d2 = Math.abs(-yx * sn + yy * c);
+        iA = A - d1; iB = B - d2; A += d1; B += d2;
+        if (iB < B * 0.18 || iA <= 0) { iA = 0; iB = 0; }
+      }
+      const soft = (2.5 + 0.06 * dz / PX) * PX;
+      const sx = _c.x - Lx * dz, sy = _c.y - Ly * dz, ext = A + soft, k = (camera.position.z - zc) / camera.position.z;
+      if (Math.abs(sx) - ext > viewW * k || Math.abs(sy) - ext > viewH * k) { m.visible = false; continue; }
+      b.u.uHalf.value.set(A, B); b.u.uInner.value.set(iA, iB); b.u.uSoft.value = soft;
+      b.u.uOp.value = 0.16 * Math.min(1, Math.max(0.4, 1.1 * (iB > 0 ? B - iB : B) / soft));
+      m.matrix.set(c, -sn, 0, sx, sn, c, 0, sy, 0, 0, 1, zc + 0.002, 0, 0, 0, 1);
+      m.matrixWorld.copy(m.matrix);
+      m.visible = true;
+    }
+  }
 
   /* ================= hero text mask: letters write depth, so objects behind z = 0 pass behind the type ================= */
   const h1 = document.getElementById('heroTitle');
@@ -2267,7 +2384,7 @@ function start() {
   }
 
   /* ================= frame ================= */
-  let raf = 0, last = 0, built = false, glLive = false;
+  let raf = 0, last = 0, built = false, glLive = false, warm = false, lastEmpty = false;
   const perf = { frames: 0, js: 0, calls: 0, tris: 0 };
   const els = {
     stage: document.getElementById('stage'), box: document.getElementById('boxStage'), how: document.getElementById('how'), track: document.getElementById('track'),
@@ -2306,6 +2423,9 @@ function start() {
     const pBox = HL.progress(els.box, 0.95, 0.42);
     let tBox = clamp01(pBox / 0.42);
     let tHow = HL.playOnce(els.how, R.how.top < vh * 0.7, 1400);
+    /* a timed one-shot is running: keep drawing until it lands, even when the page stops scrolling */
+    const hp = HL.howP ?? 0;
+    const playing = (tKit > 0 && tKit < 1) || (pBox > 0 && pBox < 1) || (tHow > 0 && tHow < 1) || (hp > 0 && hp < 1);
     if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
     else { tKit = smooth(tKit); tBox = smooth(tBox); tHow = smooth(tHow); }
 
@@ -2376,11 +2496,14 @@ function start() {
 
     const heroMoving = heroOn && !reduced() && R.hero.bottom > 0;
     const ropeSwing = rope && heroOn && !reduced();
+    if (LITE) updateBlobs();
+    /* nothing of the 3D scene on screen: the canvas is already clear, so skip the draw */
+    const anyVis = mask.visible || actors.some(a => a.holder.visible);
     renderer.info.reset();
-    renderer.render(scene, camera);
+    if (anyVis || !lastEmpty) { renderer.render(scene, camera); lastEmpty = !anyVis; }
     if (!glLive) { glLive = true; root.classList.add('gl-live'); }
     perf.frames++; perf.js += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
-    if (busy || heroMoving || ropeSwing) { last = now; request(); } else last = 0;
+    if (busy || heroMoving || ropeSwing || playing) { last = now; request(); } else last = 0;
   }
 
   function updateRope(a, tKit, P) {
@@ -2417,7 +2540,7 @@ function start() {
     request();
   }
 
-  function request() { if (!raf && !document.hidden) raf = requestAnimationFrame(frame); }
+  function request() { if (warm && !raf && !document.hidden) raf = requestAnimationFrame(frame); }
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', () => { renderer.setPixelRatio(dprCap()); renderer.setSize(innerWidth, innerHeight, false); camKey = ''; maskKey = ''; request(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
@@ -2456,6 +2579,26 @@ function start() {
     request, tris: {}
   };
   built = true; buildExtras();
+  if (LITE) {
+    for (const a of actors) if ((a.kind === 'band' || a.kind === 'accent') && a.strip && a.strip.bx) addBlob(a, a.obj, a.strip.bx, { ring: true, n: 2.2 });
+    /* the bag narrows to a gathered neck, so it gets a body blob and a smaller neck blob */
+    [bag1, bag2].forEach(a => {
+      if (!a) return;
+      const body = a.obj.children[0], P = body.geometry.attributes.position, full = geoBox(body.geometry);
+      const cut = full[2] + (full[3] - full[2]) * 0.8, lo = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9], hi = lo.slice();
+      for (let i = 0; i < P.count; i++) {
+        const x = P.getX(i), y = P.getY(i), z = P.getZ(i), B = y < cut ? lo : hi;
+        B[0] = Math.min(B[0], x); B[1] = Math.max(B[1], x); B[2] = Math.min(B[2], y); B[3] = Math.max(B[3], y); B[4] = Math.min(B[4], z); B[5] = Math.max(B[5], z);
+      }
+      addBlob(a, body, lo, { n: 4 }); addBlob(a, body, hi, { n: 2.4 });
+    });
+    if (grip) addBlob(grip, grip.obj, geoBox(...grip.obj.children.map(m => m.geometry)), { n: 2.6 });
+    if (rope) {
+      const u = rope.obj.userData, hb = geoBox(u.hg), K = 8;
+      addBlob(rope, u.hl, hb, { n: 2.6 }); addBlob(rope, u.hr, hb, { n: 2.6 });
+      for (let k = 0; k < K; k++) addBlob(rope, rope.obj, null, { n: 2, seg: { pts: u.pts, i0: Math.round(k * (ROPE_N - 1) / K), i1: Math.round((k + 1) * (ROPE_N - 1) / K), r: u.ropeR || 0.11 } });
+    }
+  }
   beginIntro();
   actors.forEach(a => { if (a.isRed) { a.enter.x = 1; a.enter.target = 1; } });
   applyLayout(true);
@@ -2466,7 +2609,15 @@ function start() {
   if (HL.rebuildGallery) HL.rebuildGallery();
   HL.refresh && HL.refresh();
   if (root.classList.contains('is-loaded')) beginIntro(); else HL.on('loaded', beginIntro);
-  request();
+  /* compile every shader and upload the band textures while the static poster still shows,
+     so neither the first frames nor the fly to the kits stall on a compile */
+  const goLive = () => { if (warm) return; warm = true; request(); };
+  setTimeout(goLive, 4000);
+  const upload = () => { try { warmTex.forEach(t => renderer.initTexture(t)); } catch (e) {} goLive(); };
+  try {
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) renderer.compileAsync(scene, camera).then(upload, goLive);
+    else { renderer.compile(scene, camera); setTimeout(upload, 60); }
+  } catch (e) { goLive(); }
 
 }
 
