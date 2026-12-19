@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
 <title>Home Loopz | 30-Day Home Band Challenge</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNmZmQyM2YiLz48cGF0aCBkPSJNIDEyOTUuOTEgOTE2LjM5NCBDIDEzMjMuMzMgOTEyLjYxMiAxMzQ3LjI0IDkyMS4wNyAxMzcwLjM2IDkzNC44MTggQyAxMzU0LjcgOTUyLjczNyAxMzQyLjE0IDk3My4xNDEgMTMzMy4yIDk5NS4xOTIgQyAxMjY4LjUgOTU1Ljk2NyAxMjQ0LjQ5IDEwNTkuNDYgMTMxMy4yNyAxMDUzLjc1IEMgMTMzOC43IDEwNTEuNjQgMTM0OC42NyAxMDEyLjggMTM1Ny45NCA5OTEuNjc0IEMgMTM2Mi40NyA5ODEuMjAxIDEzNjguMDYgOTcxLjIxOSAxMzc0LjYyIDk2MS44ODQgQyAxMzgwLjc1IDk1My4zNDEgMTM4OC4xIDk0NS4zODkgMTM5Ni4xNSA5MzguOTI5IEMgMTQzNS41MiA5MDguODYgMTQ4Ni45MiA5MDcuOTgxIDE1MjYuOTIgOTM2LjQ4IEMgMTU4OC44OSA5ODAuNjM5IDE1ODMuODkgMTA3NC44NiAxNTE3Ljc1IDExMTEuNzQgQyAxNTAyLjk1IDExMTkuOTkgMTQ5Mi4zIDExMjIuNDkgMTQ3NS4yMiAxMTI0LjkyIEMgMTQ0Mi4zNSAxMTI1Ljc2IDE0MjguNTEgMTEyMy4yIDE0MDAuNTcgMTEwNS41NSBDIDE0MTkuNDEgMTA4Ni42NSAxNDI5LjM4IDEwNjkuOTYgMTQzOC4xIDEwNDQuOTUgQyAxNDY0LjMyIDEwNjYuNTYgMTUwOC42IDEwNDguMjcgMTQ5Ny4yNiAxMDExLjIyIEMgMTQ4OS45MiA5ODcuMjQgMTQ1OC45NiA5NzcuNTM2IDE0NDAuNzkgOTk2LjA5MiBDIDE0MjUuNjUgMTAxMS41NSAxNDIzLjcgMTAyOS43MSAxNDE1Ljc4IDEwNDguNzggQyAxNDExLjQ5IDEwNTkuMTQgMTQwNS45MyAxMDY4Ljk0IDEzOTkuMjIgMTA3Ny45MyBDIDEzNzkuNjYgMTEwNC4zNiAxMzU3LjMxIDExMTguODggMTMyNC44OCAxMTIzLjczIEMgMTIwNi43MiAxMTQxLjM4IDExNTAuNTQgOTg4LjEwOSAxMjU1LjM0IDkyOC42NTQgQyAxMjY4LjgzIDkyMSAxMjgwLjU4IDkxOC4xNjQgMTI5NS45MSA5MTYuMzk0IHoiIGZpbGw9IiNlMzM1MmEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyLjAsMzIuMCkgc2NhbGUoMC4xNDg1OTAxNjg1MjU5OTA3NykgdHJhbnNsYXRlKC0xMzg1LjMxNTY1NDY1MTgyNjIsLTEwMjAuMzEyOTI3OTAyNjY1NSkiLz48L3N2Zz4=">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAD5ElEQVRYhcWXS2icVRiGn3P+y/xzzQyxIykihbZobzGtoWgq1IILoRUJ1IWBVBDcZi+u3LjRhdCNIEprVdCFIJUKghCLaKUFkylNQqooWFLSJplJ5vpfj4vJ3PLPRBdp5l3NnNvzfuf7zpw5gjap2bEs0pwiUGcRHATi7IzWgXkQXxCNfiwOfm83OkQTnjv9GvAJkNwhaC8tgBgXw9MLTQOb8K/aDT1ireKr58Xx63eFmh3LIow/diHyrcqxKp6VSHOqD3CAYQbVpESpc32AN3RBAvv7aGBEAok+GkjrPbsCqN12qM27ePc9lKfQUhLzgEHspIVMdh6YoBRQuWnjLLr4GwFCA32vQXTYIPK0CbI7RqjcabW10V50yV8q4i373ScZgtQrMZJnYygPitfKFK9VUW5oKQCMJ3Qyk0nMA+F4Q77K0zUevl/oCQdQvsLYp6McWPlwnY1vKz3hAO49j4cfFKjeskN9HQZqOZv850UIeq4FQPLlGNYRk/ylDex5Z/vBDdOuYvWjIs5dt7sB5Sryl8vQOxAAtJQkdS6GPedQ+S0c0fYuFPnPSh0BNpNS/d3GL4S3XcYF8VMWwhBUZx1im58LX5e7MvQ9kuhJq16UN2yU3RmRu+RhLzhEDpudBuw5N7SY0CD7dgZ9SAMgNR4HVT8d7j9eGD6kkX0njYzWNzbxYpQH7xVC9VGdbRlopsBfC0dvDUea8Lqj+ozSj9Wu0WcmE004gPGkjjVshMb5+RarNVqGL0JhhNvcex61uXDhGXt1Ik+ZofZ2Qw2ptunNXj2rhQZWczb+aqtilKtY+7TYtVBjz0XqxaVanf6KT3UmbFZ/vMVq1oB11Ahtraoplt9dIzoaQUYltZyDuxTOvTAEsVMWlVs1ilerWEcNAkdRvWkTlMNuIwdbaWkZOGaiZzW8B521EJQV5Z9q4ZDblHjJQhuQlH6o4i55XU02pGUk1vFI83srQUKQuZDo+ZvdS+Y+ndSrccq/1HD+6g2uMyA9kUC0ZbsDFzlkkp5I/O8/ZvqQxuDUAN5yQOHL0n/CU+NxoiciHc2h2yFxJor+mEbhSglvtcd9ICE+ZpF+PYGwBJUbVeh9daANSDJvJLGeCZ+SrrchgPKgNmNTu+PgrQQQKGRSEtmvY41Y6Hs6c+UXfCq/Ojh/uwQVhXICjCGDyCGD6Amz65He1sBuSW4+GvqlDQlqpo8G/pQIrvTRwFXJirwM3O4DfB1HXJTizLRH4J8HVncRrhDqTTE6vSIBxMjPiyBeqL9gH7nWEeq8OHb9G7Y+RtWdIyb+4FsgJoDDQHqHoCVgEfgOR1wUo9MrjY5/AW1Ge2/06lq/AAAAAElFTkSuQmCC">
@@ -83,6 +94,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .band{position:absolute;z-index:2;left:-.22em;top:1.0em;height:.88em;width:100%;pointer-events:none}
 .band-front{z-index:4;clip-path:inset(58% -40px -60px -40px)}
 .band svg{position:absolute;left:0;top:0;height:100%;overflow:visible}
+/* static posters of the first 3D frame: shown until WebGL draws, so the hero never starts empty */
+.h1{isolation:isolate}
+.hero-poster{position:absolute;left:-26.086%;top:-1.806%;width:133.03%;height:123.651%;max-width:none;object-fit:contain;object-position:57.194% 41.897%;pointer-events:none}
+.red-poster{position:absolute;z-index:-1;left:-0.278em;top:1.063em;width:7.391em;height:auto;max-width:none;pointer-events:none}
+/* the posters are also the no-WebGL fallback, so the old SVG band stays hidden */
+.h1 .band{display:none}
+.gl-live .hero-poster,.gl-live .red-poster{display:none}
+@media (max-width:760px){
+  .hero-poster{left:1.23%;top:-1.671%;width:105.263%;height:106.957%;object-position:46.332% 48.31%}
+  .red-poster{left:-0.28em;top:1.114em;width:6.818em}
+}
 .has-3d .band{display:none}
 .hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:end}
 .lede{font-size:20px;line-height:1.45;max-width:32em}
@@ -96,11 +118,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* Load moment: the headline stretches from narrow to wide while the band pulls taut */
 .h1 .ln{transform-origin:0 60%}
-.js .h1 .ch{font-stretch:62%;opacity:0}
-.is-loaded .h1 .ch{animation:stretch .8s var(--ease) forwards;animation-delay:calc(var(--i) * .14s + var(--k) * .028s)}
+/* the headline is set at full width from the first frame (no load animation) */
+.h1 .ch{font-stretch:var(--st,125%)}
 @keyframes stretch{0%{font-stretch:62%;opacity:0}25%{opacity:1}100%{font-stretch:var(--st,125%);opacity:1}}
-.js .band{opacity:0}
-.is-loaded .band{opacity:1;transition:opacity .2s linear .25s}
+.js .band{opacity:1}
 
 /* Shop */
 .shop{position:relative;padding:0 0 112px;background:var(--white)}
@@ -337,8 +358,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .thumb-3d{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 .thumb-3d b{font-stretch:125%;font-weight:760;font-size:13px}
 .thumb-3d{gap:3px}
-.thumb-3d .mini-strip{gap:2px;width:52%}
-.thumb-3d .mini-strip i{height:4px}
+.thumb-3d .mini-strip{gap:3px;width:62%}
+.thumb-3d .mini-strip i{height:6px}
 .thumb-3d b{font-size:12px;line-height:1}
 .buy h2{margin-bottom:8px}
 .kits{border:0;margin:0 0 16px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -581,8 +602,9 @@ button{font:inherit;color:inherit;cursor:pointer}
         <path id="bandPath" fill="url(#bandGrad)" fill-rule="evenodd"/>
       </svg></span>
       <span class="band band-front" aria-hidden="true"><svg id="bandSvg2" height="100"><path id="bandPath2" fill="url(#bandGrad)" fill-rule="evenodd"/></svg></span>
+      <picture aria-hidden="true"><source media="(max-width: 760px)" srcset="hero-red-m.webp"><img class="red-poster" src="hero-red-d.webp" alt="" fetchpriority="high"></picture>
     </h1>
-    <div class="hero-stage" id="heroStage" aria-hidden="true"><p class="swipe-hint only-3d" id="swipeHint">Swipe the red band</p></div>
+    <div class="hero-stage" id="heroStage" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="hero-props-m.webp"><img class="hero-poster" src="hero-props-d.webp" alt="" fetchpriority="high"></picture><p class="swipe-hint only-3d" id="swipeHint">Swipe the red band</p></div>
     <div class="hero-foot">
       <p class="lede"><b>The 30-Day Home Band Challenge.</b> Five TPE loop bands, a carry bag and a program of short workouts you can do on the living room floor, one a day for 30 days.</p>
       <div class="hero-buy">
@@ -612,7 +634,7 @@ button{font:inherit;color:inherit;cursor:pointer}
             <div class="flat-set s2"><i style="--c:#1d1d20"></i><i style="--c:#e3241c"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></div>
           </div>
           <span class="stack-tag" aria-hidden="true">2 sets</span>
-          <p class="stage-cap"><span class="only-3d" id="stageCap3d">3D model of this kit. Photos in the thumbnails.</span><span class="fallback-cap"> Illustration of the bands.</span></p>
+          <p class="stage-cap"><span class="only-3d" id="stageCap3d">Drag to spin the kit. Photos in the thumbnails.</span><span class="fallback-cap"> Illustration of the bands.</span></p>
         </div>
       </div>
       <div class="thumbs" id="thumbs" role="group" aria-label="Product images"></div>
@@ -727,7 +749,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <button type="button" role="radio" aria-checked="false" data-i="3" style="--c:#e3241c" aria-label="Heavy"></button>
         <button type="button" role="radio" aria-checked="false" data-i="4" style="--c:#1d1d20" aria-label="X-Heavy"></button>
       </div>
-      <canvas class="ftw-pad" id="ftwPad" height="120" tabindex="0" aria-label="Band. Drag it, or use the arrow keys to stretch and Enter to let go."></canvas>
+      <canvas class="ftw-pad" id="ftwPad" height="140" tabindex="0" aria-label="Band. Drag it, or use the arrow keys to stretch and Enter to let go."></canvas>
       <p class="ftw-read"><b id="ftwName">X-Light</b> <span id="ftwLb">5 to 10 lb</span> <span class="ftw-ten">Tension <b id="ftwTen">0</b>%</span></p>
     </div>
 <style>
@@ -736,7 +758,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ftw-picks{display:flex;gap:10px;margin-bottom:8px}
 .ftw-picks button{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink,#1e1b16);background:var(--c);cursor:pointer;padding:0}
 .ftw-picks button[aria-checked="true"]{box-shadow:0 0 0 3px #ffd23f,0 0 0 5px var(--ink,#1e1b16)}
-.ftw-pad{display:block;width:100%;height:120px;touch-action:none;cursor:grab;border-radius:10px}
+.ftw-pad{display:block;width:100%;height:140px;touch-action:none;cursor:grab;border-radius:10px;-webkit-user-select:none;user-select:none}
 .ftw-pad:active{cursor:grabbing}
 .ftw-pad:focus-visible,.ftw-picks button:focus-visible{outline:3px solid var(--ink,#1e1b16);outline-offset:3px}
 .ftw-read{margin:6px 0 0;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
@@ -744,35 +766,138 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 <script>
 (function(){
+  /* "Feel the weight": the real band photo, fixed on a peg at the left and pulled at the right.
+     The strip is drawn in thin slices along a curve, so it stretches along its length, thins in the
+     middle under load, sags when slack and wobbles after release. The free end is a mass on a
+     nonlinear spring; the finger pulls it through a stiff hand spring, so heavier bands lag more. */
   var BANDS=[{n:'X-Light',lb:'5 to 10 lb',c:'#3bbf3a',k:1},{n:'Light',lb:'10 to 15 lb',c:'#1f3fb4',k:1.8},{n:'Medium',lb:'15 to 20 lb',c:'#f6d01f',k:3},{n:'Heavy',lb:'20 to 30 lb',c:'#e3241c',k:4.8},{n:'X-Heavy',lb:'30 to 40 lb',c:'#1d1d20',k:7.5}];
   var cv=document.getElementById('ftwPad'); if(!cv) return;
-  var ctx=cv.getContext('2d'), cur=0, pull=0, vel=0, drag=false, sx=0, hand=0, raf=0, lastBuzz=0;
-  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function size(){var r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(120*d);ctx.setTransform(d,0,0,d,0,0);draw();}
-  function maxPull(){return cv.getBoundingClientRect().width*0.42;}
-  /* nonlinear resistance: the band gives less the further it goes, and heavier bands give less at all */
-  function resist(dx){var m=maxPull(),k=BANDS[cur].k;var x=Math.max(0,dx)/m;return m*(1-Math.exp(-x*2.2/Math.sqrt(k)))/1.0*Math.min(1,1.1/Math.sqrt(k)+0.25);}
-  function tension(){return Math.min(1,pull/maxPull()*Math.sqrt(BANDS[cur].k)/1.6);}
-  function draw(){
-    var w=cv.getBoundingClientRect().width,h=120;ctx.clearRect(0,0,w,h);
-    var x0=28,y=h/2,len=w*0.38+pull,t=pull/maxPull(),thick=Math.max(5,22*(1-0.55*t)),b=BANDS[cur];
-    ctx.fillStyle='#1e1b16';ctx.beginPath();ctx.arc(x0,y,9,0,7);ctx.fill();
-    ctx.lineCap='round';ctx.strokeStyle=b.c;ctx.lineWidth=thick;
-    ctx.beginPath();ctx.moveTo(x0,y-thick*0.9);ctx.quadraticCurveTo(x0+len*0.5,y-thick*(0.9-0.5*t),x0+len,y-2);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x0,y+thick*0.9);ctx.quadraticCurveTo(x0+len*0.5,y+thick*(0.9-0.5*t),x0+len,y+2);ctx.stroke();
-    ctx.fillStyle='#1e1b16';ctx.beginPath();ctx.arc(x0+len,y,13,0,7);ctx.fill();
-    ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(x0+len,y,5,0,7);ctx.fill();
-    document.getElementById('ftwTen').textContent=Math.round(tension()*100);
+  var ctx=cv.getContext('2d'), lay=document.createElement('canvas'), lx=lay.getContext('2d');
+  var tenEl=document.getElementById('ftwTen'), nameEl=document.getElementById('ftwName'), lbEl=document.getElementById('ftwLb');
+  var H=140, N=64, KB=460, KH=3300, AX=1.5;
+  var cur=0, W=320, D=1, L0=128, A={x:30,y:H/2}, E={x:0,y:0}, V={x:0,y:0}, T={x:0,y:0}, grab={x:0,y:0};
+  var q=0, qv=0, drag=false, keyHand=-1, raf=0, last=0, lastBuzz=0, shown=-1, imgs=[], tension=0, prevVy=0;
+  var rmq=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function rm(){return rmq.matches;}
+  function img(i){if(!imgs[i]){var im=new Image();im.decoding='async';im.onload=function(){if(i===cur)draw();};im.src='ftw-band-'+i+'.webp';imgs[i]=im;}return imgs[i];}
+  function rest(){E.x=A.x+L0;E.y=A.y;V.x=V.y=0;q=qv=0;}
+  function size(){
+    var r=cv.getBoundingClientRect(); if(!r.width) return;
+    W=r.width; D=Math.min(3,window.devicePixelRatio||1);
+    cv.width=lay.width=Math.round(W*D); cv.height=lay.height=Math.round(H*D);
+    A.x=30; A.y=H/2; L0=Math.round(Math.min(W*0.4,200)); rest(); draw();
   }
-  function buzz(){if(!navigator.vibrate)return;var te=tension(),now=performance.now(),gap=260-200*te;if(te>0.05&&now-lastBuzz>gap){navigator.vibrate(Math.round(6+24*te));lastBuzz=now;}}
-  function release(){drag=false;if(rm){pull=0;draw();return;}if(!raf)raf=requestAnimationFrame(spring);}
-  function spring(){raf=0;var k=180+40*BANDS[cur].k;vel+=(-k*pull-14*vel)/60;pull+=vel/60;draw();if(Math.abs(pull)>0.3||Math.abs(vel)>0.5)raf=requestAnimationFrame(spring);else{pull=0;vel=0;draw();}}
-  cv.addEventListener('pointerdown',function(e){drag=true;cancelAnimationFrame(raf);raf=0;vel=0;cv.setPointerCapture(e.pointerId);sx=e.clientX-pull;});
-  cv.addEventListener('pointermove',function(e){if(!drag)return;pull=resist(e.clientX-sx);draw();buzz();});
-  ['pointerup','pointercancel'].forEach(function(ev){cv.addEventListener(ev,function(){if(drag)release();});});
-  cv.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();hand=Math.min(maxPull()*2.5,hand+24);pull=resist(hand);draw();buzz();}else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();hand=Math.max(0,hand-24);pull=resist(hand);draw();}else if(e.key==='Enter'||e.key===' '){e.preventDefault();hand=0;release();}});
-  document.querySelectorAll('.ftw-picks button').forEach(function(bt){bt.addEventListener('click',function(){cur=+bt.dataset.i;document.querySelectorAll('.ftw-picks button').forEach(function(o){o.setAttribute('aria-checked',o===bt?'true':'false');});document.getElementById('ftwName').textContent=BANDS[cur].n;document.getElementById('ftwLb').textContent=BANDS[cur].lb;pull=0;hand=0;draw();});});
-  window.addEventListener('resize',size);size();
+  function kb(){return KB*BANDS[cur].k;}
+  function reach(){return Math.min(W-16-A.x,L0*2.4);}
+  /* axial force of the band for an extension x (px): stiffens as it stretches, barely pushes when slack */
+  function axial(x){return x>0?kb()*x*(1+AX*(x/L0)*(x/L0)):kb()*x;}
+  function clampTarget(){
+    var dx=T.x-A.x, dy=T.y-A.y, L=Math.hypot(dx,dy)||1, ang=Math.atan2(dy,dx), lim=0.61;
+    ang=Math.max(-lim,Math.min(lim,ang)); L=Math.max(L0*0.35,Math.min(reach(),L));
+    T.x=A.x+Math.cos(ang)*L; T.y=Math.max(14,Math.min(H-14,A.y+Math.sin(ang)*L));
+  }
+  function step(h){
+    var dx=E.x-A.x, dy=E.y-A.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, F=axial(L-L0);
+    var k=kb(), fx=-F*ux, fy=-F*uy-k*0.35*dy, c=2*(rm()||L<L0?1:0.4)*Math.sqrt(k*(1+AX*0.3));
+    if(drag){var kh=KH; fx+=kh*(T.x-E.x); fy+=kh*(T.y-E.y); c=2*(rm()?1:0.55)*Math.sqrt(kh+k);}
+    V.x+=(fx-c*V.x)*h; V.y+=(fy-c*V.y)*h; E.x+=V.x*h; E.y+=V.y*h;
+    if(E.x<A.x+L0*0.62){E.x=A.x+L0*0.62; if(V.x<0) V.x*=-0.2;} E.x=Math.min(A.x+reach()+6,E.x); E.y=Math.max(10,Math.min(H-10,E.y));
+    /* first transverse mode: higher pitch under tension, kicked by sideways acceleration */
+    var ext=Math.max(0,L-L0)/L0, wq=2*Math.PI*(3.2+6*Math.sqrt(ext)*Math.sqrt(BANDS[cur].k)), ay=(V.y-prevVy)/h; prevVy=V.y;
+    if(rm()){q=0;qv=0;} else {qv+=(-wq*wq*q-2*0.11*wq*qv-0.04*ay*Math.min(1,ext*3))*h; q+=qv*h; q=Math.max(-14,Math.min(14,q));}
+  }
+  function tick(now){
+    raf=0; var dt=last?Math.min(0.05,(now-last)/1000):1/60; last=now;
+    var n=Math.ceil(dt*480), h=dt/n; for(var i=0;i<n;i++) step(h);
+    draw(); buzz();
+    var settled=!drag&&Math.abs(V.x)+Math.abs(V.y)<1.5&&Math.abs(E.x-A.x-L0)<0.4&&Math.abs(E.y-A.y)<0.4&&Math.abs(q)<0.2&&Math.abs(qv)<2;
+    if(settled){rest();draw();last=0;} else raf=requestAnimationFrame(tick);
+  }
+  function go(){if(!raf){last=0;raf=requestAnimationFrame(tick);}}
+  function point(i){
+    /* centreline: straight chord, plus sag when slack (or a hint of droop at rest) and the wobble */
+    var u=i/N, dx=E.x-A.x, dy=E.y-A.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L;
+    var slack=L<L0?Math.min(0.14*L0,Math.sqrt(L0*L0-L*L)*0.3):0, droop=2.5*Math.max(0,1-(L-L0)/(0.06*L0));
+    var off=(slack+Math.max(0,droop))*Math.sin(Math.PI*u)+q*Math.sin(Math.PI*u);
+    var nx=-uy, ny=ux; if(ny<0){nx=-nx;ny=-ny;}
+    return {x:A.x+dx*u+nx*off, y:A.y+dy*u+ny*off};
+  }
+  function draw(){
+    var w=W, b=BANDS[cur], im=img(cur), ok=im.complete&&im.naturalWidth;
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height);
+    lx.setTransform(1,0,0,1,0,0); lx.clearRect(0,0,lay.width,lay.height);
+    var P=[], len=0, i; for(i=0;i<=N;i++){P.push(point(i)); if(i) len+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);}
+    var lam=Math.max(1,len/L0), th0=L0*(ok?im.naturalHeight/im.naturalWidth:0.18), ext=Math.max(0,Math.hypot(E.x-A.x,E.y-A.y)-L0)/L0;
+    tension=Math.min(1,axial(ext*L0)/(KB*7.5*0.55*L0*(1+AX*0.3)));
+    var hl=0.2+0.22*Math.min(1,ext), wht=0.16*Math.min(1,ext*1.4);
+    var pad=th0*0.04;
+    for(i=0;i<N;i++){
+      var p0=P[i], p1=P[i+1], mx=(p0.x+p1.x)/2, my=(p0.y+p1.y)/2, sl=Math.hypot(p1.x-p0.x,p1.y-p0.y), a=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+      var um=(i+0.5)/N, s=Math.sin(Math.PI*um), th=th0*(1-(1-1/Math.sqrt(lam))*(0.55+0.45*s));
+      var ca=Math.cos(a)*D, sa=Math.sin(a)*D;
+      lx.setTransform(ca,sa,-sa,ca,mx*D,my*D);
+      if(ok) lx.drawImage(im,i*im.naturalWidth/N,0,im.naturalWidth/N,im.naturalHeight,-sl/2-0.6,-th/2,sl+1.2,th);
+      else {lx.fillStyle=b.c; lx.fillRect(-sl/2-0.6,-th/2+pad,sl+1.2,th-2*pad);}
+    }
+    /* one pass over the whole strip: a sheen across it that slides toward the middle as the band
+       flattens, a darker lower edge, and stress whitening along the middle of its length */
+    var cx=(A.x+E.x)/2, cy=(A.y+E.y)/2, ch=Math.hypot(E.x-A.x,E.y-A.y)||1, nx=-(E.y-A.y)/ch, ny=(E.x-A.x)/ch, half=th0*0.55;
+    lx.setTransform(D,0,0,D,0,0); lx.globalCompositeOperation='source-atop';
+    var g=lx.createLinearGradient(cx-nx*half,cy-ny*half,cx+nx*half,cy+ny*half);
+    g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(Math.max(0.01,hl-0.13),'rgba(255,255,255,0)');
+    g.addColorStop(hl,'rgba(255,255,255,'+(0.1+0.2*Math.min(1,ext)).toFixed(3)+')'); g.addColorStop(hl+0.15,'rgba(255,255,255,0)');
+    g.addColorStop(0.8,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,'+(0.1+0.1*Math.min(1,ext)).toFixed(3)+')');
+    lx.fillStyle=g; lx.fillRect(0,0,W,H);
+    if(wht>0.005){var g2=lx.createLinearGradient(A.x,A.y,E.x,E.y); g2.addColorStop(0.08,'rgba(255,255,255,0)'); g2.addColorStop(0.5,'rgba(255,255,255,'+wht.toFixed(3)+')'); g2.addColorStop(0.92,'rgba(255,255,255,0)'); lx.fillStyle=g2; lx.fillRect(0,0,W,H);}
+    lx.globalCompositeOperation='source-over';
+    /* soft contact shadow under the band, a little longer when it is pulled taut */
+    ctx.save(); ctx.shadowColor='rgba(40,28,0,.30)'; ctx.shadowBlur=9*D; ctx.shadowOffsetY=(5+3*Math.min(1,ext))*D; ctx.drawImage(lay,0,0); ctx.restore();
+    ctx.setTransform(D,0,0,D,0,0);
+    knob(A.x,A.y,10,'#3a3a3a','#141414');
+    if(drag&&keyHand<0){var lag=Math.hypot(T.x-E.x,T.y-E.y); if(lag>10){ctx.strokeStyle='rgba(30,27,22,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(E.x,E.y);ctx.lineTo(T.x,T.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(T.x,T.y,9,0,7);ctx.stroke();}}
+    knob(E.x,E.y,12,'#2b2925','#0f0e0c'); ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.arc(E.x,E.y,4.5,0,7); ctx.fill();
+    var pct=Math.round(tension*100); if(pct!==shown){shown=pct; tenEl.textContent=pct;}
+  }
+  function knob(x,y,r,c0,c1){
+    ctx.save(); ctx.shadowColor='rgba(40,28,0,.35)'; ctx.shadowBlur=6*D; ctx.shadowOffsetY=3*D;
+    var g=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.1,x,y,r); g.addColorStop(0,'#77736b'); g.addColorStop(0.35,c0); g.addColorStop(1,c1);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); ctx.restore();
+  }
+  function buzz(){
+    if(!navigator.vibrate||!drag) return; var now=performance.now(), gap=260-200*tension;
+    if(tension>0.04&&now-lastBuzz>gap){navigator.vibrate(Math.round(6+24*tension)); lastBuzz=now;}
+  }
+  function release(){
+    if(!drag) return; drag=false; keyHand=-1;
+    if(navigator.vibrate&&tension>0.08) navigator.vibrate(Math.round(10+25*tension));
+    if(rm()){rest(); draw(); return;}
+    qv+=(Math.random()<0.5?-1:1)*(120+260*tension); go();
+  }
+  function local(e){var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top};}
+  cv.addEventListener('pointerdown',function(e){
+    var p=local(e); drag=true; keyHand=-1; cv.setPointerCapture(e.pointerId);
+    var dE=Math.hypot(p.x-E.x,p.y-E.y); grab.x=dE<70?E.x-p.x:0; grab.y=dE<70?E.y-p.y:0;
+    T.x=p.x+grab.x; T.y=p.y+grab.y; clampTarget(); go();
+  });
+  cv.addEventListener('pointermove',function(e){if(!drag||keyHand>=0)return; var p=local(e); T.x=p.x+grab.x; T.y=p.y+grab.y; clampTarget(); go();});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){cv.addEventListener(ev,function(){if(keyHand<0)release();});});
+  cv.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowUp'||k==='ArrowLeft'||k==='ArrowDown'){
+      e.preventDefault(); if(keyHand<0) keyHand=0;
+      keyHand=Math.max(0,Math.min(reach()-L0,keyHand+((k==='ArrowRight'||k==='ArrowUp')?0.1:-0.1)*L0));
+      drag=true; T.x=A.x+L0+keyHand; T.y=A.y; go();
+    } else if(k==='Enter'||k===' '){e.preventDefault(); if(drag) release();}
+  });
+  cv.addEventListener('blur',function(){if(keyHand>=0) release();});
+  document.querySelectorAll('.ftw-picks button').forEach(function(bt){bt.addEventListener('click',function(){
+    cur=+bt.dataset.i; document.querySelectorAll('.ftw-picks button').forEach(function(o){o.setAttribute('aria-checked',o===bt?'true':'false');});
+    nameEl.textContent=BANDS[cur].n; lbEl.textContent=BANDS[cur].lb; drag=false; keyHand=-1; rest(); draw();
+  });});
+  /* load the first band now and the rest once the card is near the screen */
+  img(0);
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){for(var i=1;i<5;i++)img(i);io.disconnect();}},{rootMargin:'400px'});io.observe(cv);} else for(var j=1;j<5;j++)img(j);
+  window.addEventListener('resize',size); size();
 })();
 </script>
     <div class="box-grid">
@@ -977,15 +1102,14 @@ var CATALOG = {
   document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = BRAND; });
   document.title = BRAND + " | 30-Day Home Band Challenge kits";
 
-  /* Headline letters: each one stretches in on load */
+  /* Headline letters: split into spans, set at full width from the first frame (no load animation) */
   var heroLines = Array.prototype.slice.call(document.querySelectorAll(".h1 .ln"));
   var lastChar = null;
   heroLines.forEach(function (ln) {
     var t = ln.textContent; ln.textContent = "";
     for (var k = 0; k < t.length; k++) { var c = document.createElement("span"); c.className = "ch"; c.style.setProperty("--k", k); c.textContent = t[k]; ln.appendChild(c); lastChar = c; }
   });
-  HL.lettersDone = false;
-  document.getElementById("heroTitle").addEventListener("animationend", function (e) { if (e.target === lastChar) { HL.lettersDone = true; HL.emit("letters"); } });
+  HL.lettersDone = true;
   document.querySelectorAll("img[data-img]").forEach(function (im) { var k = im.getAttribute("data-img"); if (IMG[k]) im.src = IMG[k]; });
 
   function money(n) { return "$" + n.toFixed(2); }
@@ -1146,7 +1270,7 @@ var CATALOG = {
       var b = document.createElement("button");
       b.type = "button"; b.dataset.key = it.key; b.setAttribute("aria-label", it.alt);
       b.innerHTML = it.key === "3d"
-        ? '<span class="thumb-3d" aria-hidden="true"><span class="mini-strip"><i style="--c:#1d1d20"></i><i style="--c:#e3241c"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></span><b>3D</b></span>'
+        ? '<span class="thumb-3d" aria-hidden="true"><span class="mini-strip"><i style="--c:#1d1d20"></i><i style="--c:#e3241c"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></span></span>'
         : '<img src="' + (IMG[it.key] || "") + '" alt="">';
       b.addEventListener("click", function () { show(it, true); });
       thumbsEl.appendChild(b);
@@ -1354,7 +1478,8 @@ var CATALOG = {
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
   function kick() { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }
   function playOnce(key, entered, dur) {
-    if (reduced()) return 1;
+    /* reduced motion: jump straight to the end state, but only once the element is reached */
+    if (reduced()) { if (entered && !progT.has(key)) progT.set(key, -1e9); return progT.has(key) ? 1 : 0; }
     var t0 = progT.get(key);
     if (t0 === undefined) { if (!entered) return 0; t0 = performance.now(); progT.set(key, t0); }
     var t = Math.min(1, (performance.now() - t0) / (dur || DUR));
@@ -1534,15 +1659,7 @@ var CATALOG = {
   function start() {
     document.documentElement.classList.add("is-loaded");
     HL.emit("loaded");
-    if (reduced()) { intro = 1; HL.lettersDone = true; drawBand(); return; }
-    var t0 = null;
-    (function step(t) {
-      if (t0 === null) t0 = t;
-      var k = Math.max(0, Math.min(1, (t - t0 - 250) / 1100));
-      intro = 1 - Math.pow(1 - k, 4);
-      drawBand();
-      if (k < 1) requestAnimationFrame(step);
-    })(performance.now());
+    intro = 1; HL.lettersDone = true; drawBand();
   }
   HL.fontsReady = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
   HL.fontsReady.then(function () { requestAnimationFrame(start); });
@@ -1555,12 +1672,6 @@ var CATALOG = {
   onFrame();
 })();
 
-</script>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
-} }
 </script>
 <script type="module">
 /* HomeLoopz v5: one sticky 3D stage. The products are actors that move between section poses
@@ -2079,17 +2190,28 @@ function start() {
   const FLOAT_SHAPE = { a: REST.a, r: 0.48, rMid: 0.42, w: 1, waist: 0 };
   const FLAT_SHAPE = { a: REST.a, r: REST.r, rMid: REST.rMid, w: 1, waist: 0 };
   let time = 0;
+  /* idle drift eases in from zero, so the first frame equals the static poster */
+  const idleAmp = () => { if (reduced()) return 0; const k = Math.min(1, time / 2.2); return k * k * (3 - 2 * k); };
   let tKitMax = 0, tHowMax = 0;
+  const redRange = document.createRange();
+  const HERO_AR = { m: 1.52, d: 1.24 };
+  function heroBox(st) {
+    const A = isMobile() ? HERO_AR.m : HERO_AR.d, w = Math.min(st.width, st.height * A), h = w / A;
+    return { left: st.left + (st.width - w) / 2, top: st.top + (st.height - h) / 2, width: w, height: h };
+  }
   function heroPose(a, R) {
     if (a.isRed) {
       const fs = parseFloat(getComputedStyle(h1).fontSize), r2 = l2.getBoundingClientRect();
       const s = Math.max(0, sStretch.x), scroll = 0;
-      const base = fs * 1.9, full = R.h1.width * 0.98;
+      /* hug the words of the line, not the full column */
+      redRange.selectNodeContents(l2);
+      const tw = redRange.getBoundingClientRect().width || R.h1.width * 0.9;
+      const base = fs * 1.9, full = Math.min(R.h1.width * 0.98, tw + 0.5 * fs);
       const total = base + (full - base) * s + innerWidth * 0.35 * scroll + sDrag.x * fs;
-      const wPx = 0.3 * fs * (1 - 0.1 * s - 0.25 * scroll);
+      const wPx = 0.22 * fs * (1 - 0.1 * s - 0.25 * scroll);
       const theta = 0.8 + pointer.y.x * 0.06, sn = Math.sin(theta), cs = Math.cos(theta);
       const lh = l2.offsetHeight / fs, baseY = r2.top + ((lh - 1.088) / 2 + 0.878) * fs;
-      const tf = baseY + 0.1 * fs + 0.5 * wPx * cs, tb = baseY - 0.62 * fs;
+      const tf = baseY + 0.2 * fs + 0.5 * wPx * cs, tb = baseY - 0.6 * fs;
       const Dpx = camera.position.z / PX, H2 = innerHeight / 2;
       let cy = (tf + tb) / 2, rPx = fs * 0.8;
       for (let it = 0; it < 10; it++) {
@@ -2097,7 +2219,7 @@ function start() {
         const Yf = H2 + (yf - H2) * Dpx / (Dpx - rPx * cs), Yb = H2 + (yb - H2) * Dpx / (Dpx + rPx * cs);
         const ef = tf - Yf, eb = tb - Yb; cy += (ef + eb) / 2; rPx = Math.max(fs * 0.2, rPx + (ef - eb) / (2 * sn));
       }
-      const aPx = Math.max(fs * 0.25, total / 2 - rPx), cxPx = r2.left - 0.2 * fs + total / 2;
+      const aPx = Math.max(fs * 0.25, total / 2 - rPx), cxPx = r2.left - 0.25 * fs + total / 2;
       lastRed = { cxPx, aPx, cy, fs };
       const span = Math.max(fs * 1.6, aPx * 0.55) / wPx;
       const shape = { a: aPx / wPx, r: rPx / wPx, rMid: rPx / wPx, w: 1, waist: 0,
@@ -2107,10 +2229,12 @@ function start() {
     }
     const T = isMobile() ? HERO_M : HERO_D, d = T[a.id];
     if (!d) return null;
-    const hs = R.heroStage, H = hs.height;
+    /* props are laid out in a fixed-aspect box centred in the stage, so the static poster
+       (object-fit: contain) lines up with the first 3D frame at every width */
+    const hs = heroBox(R.heroStage), H = hs.height;
     const dim = a.kind === 'band' ? DIM.band : DIM[a.id.replace(/\d$/, '')];
     const s = d[3] * H / dim;
-    const ph = a.order * 1.7 + (a.id.length * 0.9), amp = reduced() ? 0 : 1;
+    const ph = a.order * 1.7 + (a.id.length * 0.9), amp = idleAmp();
     const dx = amp * (Math.sin(time * 0.55 + ph) * 7) + pointer.x.x * d[2] * 0.12;
     const dy = amp * (Math.cos(time * 0.47 + ph * 1.3) * 9) + pointer.y.x * d[2] * 0.08;
     const enter = a.enter.x;
@@ -2143,7 +2267,7 @@ function start() {
   }
 
   /* ================= frame ================= */
-  let raf = 0, last = 0, built = false;
+  let raf = 0, last = 0, built = false, glLive = false;
   const perf = { frames: 0, js: 0, calls: 0, tris: 0 };
   const els = {
     stage: document.getElementById('stage'), box: document.getElementById('boxStage'), how: document.getElementById('how'), track: document.getElementById('track'),
@@ -2179,7 +2303,7 @@ function start() {
     const stageDocTop = R.stage.top + scrollY;
     /* trigger-once: when the kits come into view the bands fly there on a timer and stay */
     let tKit = HL.playOnce(els.stage, R.stage.top < vh * 0.75, 1500);
-    const pBox = reduced() ? 1 : HL.progress(els.box, 0.95, 0.42);
+    const pBox = HL.progress(els.box, 0.95, 0.42);
     let tBox = clamp01(pBox / 0.42);
     let tHow = HL.playOnce(els.how, R.how.top < vh * 0.7, 1400);
     if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
@@ -2254,15 +2378,15 @@ function start() {
     const ropeSwing = rope && heroOn && !reduced();
     renderer.info.reset();
     renderer.render(scene, camera);
+    if (!glLive) { glLive = true; root.classList.add('gl-live'); }
     perf.frames++; perf.js += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
     if (busy || heroMoving || ropeSwing) { last = now; request(); } else last = 0;
-    if (!built) { built = true; setTimeout(buildExtras, 60); }
   }
 
   function updateRope(a, tKit, P) {
     const u = a.obj.userData;
     /* hero: handles apart, rope hangs and swings; flat-lay: coiled between the handles */
-    const sw = reduced() ? 0 : Math.sin(time * 1.6) * 0.9, sw2 = reduced() ? 0 : Math.cos(time * 1.6) * 0.6;
+    const ia = idleAmp(), sw = ia * Math.sin(time * 1.6) * 0.9, sw2 = ia * Math.cos(time * 1.6) * 0.6;
     const t = tKit;
     const Lh = [lerp(-2.7, -1.62, t), lerp(0.6, 0, t), 0], Rh = [lerp(2.7, 1.62, t), lerp(0.2, 0, t), 0];
     const rotL = lerp(-0.35, 0, t), rotR = lerp(0.45, 0, t);
@@ -2287,7 +2411,7 @@ function start() {
     bag1 = makeActor('bag1', 'bag', b1, { order: 5 });
     bag2 = makeActor('bag2', 'bag', b2, { order: 8, set: 2 });
     setRopeStyle(r, (HL.state && HL.state.rope) || 'blue');
-    [grip, rope, bag1].forEach((a, i) => { if (reduced()) { a.enter.target = 1; a.enter.snap(); } else setTimeout(() => { a.enter.target = 1; request(); }, i * 140); });
+    [grip, rope, bag1].forEach(a => { a.enter.target = 1; a.enter.snap(); });
     applyLayout(true);
     window.HL3D.tris.grip = g.userData.tris; window.HL3D.tris.rope = r.userData.tris; window.HL3D.tris.bag = b1.userData.tris;
     request();
@@ -2323,10 +2447,16 @@ function start() {
   /* hero entrance */
   const order = ['bag1', 'black1', 'green1', 'blue1', 'yellow1'];
   function beginIntro() {
-    if (reduced()) { sStretch.target = 1; sStretch.snap(); actors.forEach(a => { a.enter.target = 1; a.enter.snap(); }); request(); return; }
-    setTimeout(() => { sStretch.target = 1; request(); }, 300);
-    actors.filter(a => order.includes(a.id) || a.isRed).forEach(a => setTimeout(() => { a.enter.target = 1; request(); }, 380 + order.indexOf(a.id) * 110));
+    /* no entrance: the hero is complete on its first frame */
+    sStretch.target = 1; sStretch.snap(); actors.forEach(a => { a.enter.target = 1; a.enter.snap(); }); request();
   }
+  window.HL3D = {
+    perf: () => ({ frames: perf.frames, avgJsMs: perf.frames ? +(perf.js / perf.frames).toFixed(3) : 0, lastDrawCalls: perf.calls, lastTriangles: perf.tris }),
+    reset: () => { perf.frames = 0; perf.js = 0; },
+    request, tris: {}
+  };
+  built = true; buildExtras();
+  beginIntro();
   actors.forEach(a => { if (a.isRed) { a.enter.x = 1; a.enter.target = 1; } });
   applyLayout(true);
   kitVisible.x = kitVisible.target = 1;
@@ -2338,11 +2468,6 @@ function start() {
   if (root.classList.contains('is-loaded')) beginIntro(); else HL.on('loaded', beginIntro);
   request();
 
-  window.HL3D = {
-    perf: () => ({ frames: perf.frames, avgJsMs: perf.frames ? +(perf.js / perf.frames).toFixed(3) : 0, lastDrawCalls: perf.calls, lastTriangles: perf.tris }),
-    reset: () => { perf.frames = 0; perf.js = 0; },
-    request, tris: {}
-  };
 }
 
 HL.fontsReady.then(() => {
