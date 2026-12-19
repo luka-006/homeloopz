@@ -345,6 +345,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kit{position:relative;display:block;cursor:pointer}
 .kit input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .kit-body{display:flex;flex-direction:column;gap:4px;height:100%;padding:14px 14px 12px;border:2px solid var(--line);border-radius:12px;transition:border-color .15s var(--ease),background-color .15s var(--ease),transform .45s var(--spring)}
+.kits{perspective:900px}
+.kit.r3d{opacity:0;transform:rotateX(22deg) translateY(28px);transform-origin:50% 100%;transition:opacity .6s var(--ease),transform .9s var(--spring)}
+.kit.r3d.in3d{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.kit.r3d{opacity:1;transform:none;transition:none}}
 .kit:active .kit-body{transform:scaleX(.96) scaleY(1.02);transition-duration:.08s}
 .kit input:checked + .kit-body{border-color:var(--ink);background:#fff8dc;animation:kitsnap .5s var(--spring)}
 @keyframes kitsnap{0%{transform:scaleX(1.05) scaleY(.97)}100%{transform:none}}
@@ -1287,10 +1291,14 @@ var CATALOG = {
     return "M" + r + ",0 H" + (w - r) + " A" + r + "," + r + " 0 0 1 " + (w - r) + "," + hgt + " H" + r + " A" + r + "," + r + " 0 0 1 " + r + ",0 Z " +
       "M" + r + "," + strip + " H" + (w - r) + " A" + ri + "," + ri + " 0 0 1 " + (w - r) + "," + (hgt - strip) + " H" + r + " A" + ri + "," + ri + " 0 0 1 " + r + "," + strip + " Z";
   }
+  /* every scroll animation plays forward once per page load: progress only ever grows */
+  var progMax = new WeakMap();
   function progress(el, start, end) {
     var r = el.getBoundingClientRect(), vh = window.innerHeight;
     var a = vh * start, b = -r.height + vh * end;
-    return Math.max(0, Math.min(1, (a - r.top) / (a - b)));
+    var v = Math.max(0, Math.min(1, (a - r.top) / (a - b)));
+    v = Math.max(progMax.get(el) || 0, v); progMax.set(el, v);
+    return v;
   }
   HL.progress = progress;
 
@@ -1352,6 +1360,7 @@ var CATALOG = {
     else if (desktop.matches) {
       var r = how.getBoundingClientRect(), run = r.height - window.innerHeight;
       p = run > 0 ? Math.max(0, Math.min(1, (-r.top + 40) / (run * 0.9))) : 1;
+      p = HL.howMaxD = Math.max(HL.howMaxD || 0, p);
     } else p = progress(track, 0.85, 0.45);
     HL.howP = p;
     var day = Math.max(1, Math.round(1 + p * 29));
@@ -1431,6 +1440,25 @@ var CATALOG = {
     var up = function () { body.style.removeProperty("--rx"); body.style.removeProperty("--ry"); body.style.removeProperty("--ks"); k.classList.remove("is-press"); };
     ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { k.addEventListener(ev, up); });
   });
+
+  /* ---------- 3D: kit cards rise in once, and lean toward the pointer on hover ---------- */
+  (function () {
+    var kits = document.querySelectorAll(".kit");
+    if (!reduced() && "IntersectionObserver" in window) {
+      kits.forEach(function (k, i) { k.classList.add("r3d"); k.style.transitionDelay = (i * 70) + "ms"; });
+      var kio = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in3d"); kio.unobserve(e.target); } }); }, { threshold: 0.2 });
+      kits.forEach(function (k) { kio.observe(k); });
+    }
+    if (window.matchMedia("(hover: hover)").matches) kits.forEach(function (k) {
+      var body = k.querySelector(".kit-body");
+      k.addEventListener("pointermove", function (e) {
+        if (reduced() || k.classList.contains("is-press")) return;
+        var r = k.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        body.style.setProperty("--rx", (-py * 8).toFixed(2) + "deg"); body.style.setProperty("--ry", (px * 10).toFixed(2) + "deg");
+      });
+      k.addEventListener("pointerleave", function () { body.style.removeProperty("--rx"); body.style.removeProperty("--ry"); });
+    });
+  })();
 
   /* ---------- Scroll loop ---------- */
   var head = document.getElementById("siteHead");
@@ -1568,9 +1596,9 @@ function start() {
   function bandMaterial(b, plain) {
     const dark = b.key === 'black';
     return new THREE.MeshPhysicalMaterial({
-      map: bandTexture(dark ? Object.assign({}, b, { color: '#0c0c0e' }) : b, plain), roughness: dark ? 0.5 : 0.52, metalness: 0,
-      sheen: dark ? 0.12 : 0.5, sheenRoughness: 0.55, sheenColor: new THREE.Color(dark ? 0x3a3a40 : 0x595959),
-      clearcoat: dark ? 0.04 : 0.08, clearcoatRoughness: 0.6, envMapIntensity: dark ? 0.45 : 1
+      map: bandTexture(dark ? Object.assign({}, b, { color: '#0c0c0e' }) : b, plain), roughness: dark ? 0.44 : 0.42, metalness: 0,
+      sheen: dark ? 0.18 : 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color(dark ? 0x4a4a52 : 0x5e5e5e),
+      clearcoat: dark ? 0.22 : 0.32, clearcoatRoughness: 0.34, envMapIntensity: dark ? 0.62 : 1.25
     });
   }
   const bandMats = BANDS.map(b => bandMaterial(b));
@@ -1989,7 +2017,7 @@ function start() {
   const FLOAT_SHAPE = { a: REST.a, r: 0.48, rMid: 0.42, w: 1, waist: 0 };
   const FLAT_SHAPE = { a: REST.a, r: REST.r, rMid: REST.rMid, w: 1, waist: 0 };
   let time = 0;
-  let tKitMax = 0;
+  let tKitMax = 0, tHowMax = 0;
   function heroPose(a, R) {
     if (a.isRed) {
       const fs = parseFloat(getComputedStyle(h1).fontSize), r2 = l2.getBoundingClientRect();
@@ -2093,6 +2121,7 @@ function start() {
     const pBox = reduced() ? 1 : HL.progress(els.box, 0.95, 0.42);
     let tBox = clamp01(pBox / 0.42);
     let tHow = clamp01((vh * 0.8 - R.how.top) / (vh * 0.4));
+    tHowMax = Math.max(tHowMax, tHow); tHow = tHowMax;
     if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
     else { tKit = smooth(tKit); tBox = smooth(tBox); tHow = smooth(tHow); }
 
