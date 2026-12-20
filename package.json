@@ -10,7 +10,8 @@
     "test": "node --test test/"
   },
   "dependencies": {
-    "stripe": "^23.3.0",
-    "qrcode": "^1.5.4"
+    "@vercel/functions": "^4.0.5",
+    "qrcode": "^1.5.4",
+    "stripe": "^23.3.0"
   }
 }
