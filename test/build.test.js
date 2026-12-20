@@ -96,3 +96,22 @@ test('build writes dist and keeps the legal placeholders', () => {
   assert.match(index, /Drag down to scroll/);
   assert.match(index, /<canvas id="gl"/);
 });
+
+test('the deployed storefront shows the delivery window and a separate one-page preview', () => {
+  const { outputDirectory } = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8'));
+  const site = join(root, outputDirectory);
+  const html = readFileSync(join(site, 'index.html'), 'utf8');
+  const shipping = readFileSync(join(site, 'shipping.html'), 'utf8');
+  const delivery = shipping.match(/Most orders take (\d+ to \d+ business days) in total/)[1];
+  for (const id of ['shop', 'cart', 'shipping', 'faq']) {
+    const section = html.split('id="' + id + '"')[1].split('</section>')[0];
+    assert.ok(section.includes(delivery), id + ' must use the shipping policy estimate');
+  }
+  assert.doesNotMatch(html, /after launch|revTitle|in 3 to 7 days/);
+  assert.match(html, /href="\/week-one\.pdf"/);
+  assert.match(html, /src="\/week-one\.webp"/);
+  assert.ok(existsSync(join(site, 'week-one.webp')));
+  const sample = readFileSync(join(site, 'week-one.pdf'), 'latin1');
+  assert.equal((sample.match(/\/Type\s*\/Page\b/g) || []).length, 1);
+  assert.match(html, /class="[^"]*plan-dl" href="\/plan\/[^"]+\.pdf"/);
+});

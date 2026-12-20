@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .menu-btn{display:none}
 
 /* Hero */
-.hero{background:var(--yellow);position:relative;z-index:2}
+.hero{background:var(--yellow);position:relative;z-index:2;overflow-x:clip}
 .hero-body{position:relative;padding-top:32px;padding-bottom:136px}
 .h1{position:relative;font-weight:780;font-size:clamp(36px,9vw,128px);line-height:.94;letter-spacing:-.02em;margin:0 0 44px}
 .h1 .ln{display:block;position:relative;font-stretch:var(--st,125%);white-space:nowrap}
@@ -106,17 +106,25 @@ button{font:inherit;color:inherit;cursor:pointer}
   .red-poster{left:-0.28em;top:1.114em;width:6.818em}
 }
 .has-3d .band{display:none}
-.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:end}
+.hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center}
 .lede{font-size:20px;line-height:1.45;max-width:32em}
 .lede b{font-weight:650}
 .hero-buy{display:flex;align-items:flex-end;gap:24px}
 .hero-price{line-height:1}
-.hero-price .hp{display:block;font-stretch:125%;font-weight:800;font-size:56px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero-price .hp{position:relative;display:inline-block;font-stretch:125%;font-weight:850;font-size:clamp(54px,4.8vw,68px);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .hero-price .hp-sub{display:block;font-size:15px;margin-top:8px;color:var(--ink-2)}
-.hero-price .hp-pre{margin:0 0 6px}
+.hero-price .hp-pre{margin:0 0 4px;font-weight:650}
+.hero-price .hp::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:.105em;background:var(--red-ink);border-radius:100% 30% 90% 40%;transform:rotate(-1.5deg);transform-origin:left}
+.hero-price .hp-free{display:flex;gap:7px;align-items:center;margin-top:12px;color:var(--ink);font-weight:700}
+.sample-link{font-weight:650;white-space:nowrap;text-underline-offset:.2em}
+.sample-link:hover{color:var(--red-ink)}
+@media(prefers-reduced-motion:no-preference){
+  .hero-price .hp::after{animation:mark-price .55s .15s var(--ease) backwards}
+  @keyframes mark-price{from{transform:rotate(-1.5deg) scaleX(0)}}
+}
 .hero-hint{position:absolute;right:var(--pad);top:24px;z-index:3;font-size:14px;color:var(--ink-2)}
 
-/* Load moment: the headline stretches from narrow to wide while the band pulls taut */
+/* Keep the headline aligned with the band from the first frame. */
 .h1 .ln{transform-origin:0 60%}
 /* the headline is set at full width from the first frame (no load animation) */
 .h1 .ch{font-stretch:var(--st,125%)}
@@ -275,6 +283,36 @@ button{font:inherit;color:inherit;cursor:pointer}
 .specs dt{font-weight:650}
 .specs dd{margin:0;color:var(--ink-2)}
 
+
+/* Band challenge */
+.ftw{display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:clamp(20px,4vw,64px);background:var(--stone);border-radius:18px;padding:clamp(22px,3.8vw,52px);margin-bottom:56px}
+.ftw-intro h3{font-size:clamp(28px,3vw,42px);line-height:1;font-stretch:125%;font-weight:800;letter-spacing:-.03em}
+#ftwHelp{margin:12px 0 16px;color:var(--ink-2);line-height:1.4}
+.ftw-picks{display:flex;gap:4px;margin-left:-4px}
+.ftw-picks button{width:44px;height:44px;padding:4px;border:2px solid transparent;border-radius:50%;background:transparent}
+.ftw-picks button::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #0001;transition:transform .35s var(--spring)}
+.ftw-picks button[aria-checked=true]{border-color:var(--ink)}
+.ftw-picks button[aria-checked=true]::before{transform:scale(.88)}
+.ftw-weight{font-size:16px;margin-top:8px}
+.ftw-weight span{color:var(--muted);margin-left:6px}
+.ftw-play{border-radius:12px;background:white;padding:16px 0;min-width:0}
+.ftw-row,.ftw-score{display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums;font-weight:650}
+.ftw-row{justify-content:space-between;margin:0 20px;font-size:15px;min-height:34px}
+.ftw-score i{width:18px;height:8px;border-radius:6px;background:var(--stone-2);transition:transform .3s var(--spring),background .2s}
+.ftw-score i.hit{background:var(--ink);transform:scaleY(1.3)}
+#ftwHits{margin-right:4px}
+#ftwPad{display:block;width:100%;height:140px;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+#ftwPad:active{cursor:grabbing}
+#ftwReset{border:0;border-radius:6px;background:var(--yellow);padding:6px 12px;font-weight:700}
+.ftw-status{font-size:15px;text-align:center;font-weight:650;color:var(--muted);padding:0 8px}
+.ftw-status.ready{color:#11643b}
+@media(max-width:900px){
+  .ftw{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px;margin-bottom:32px}
+  .ftw-intro{padding:6px 4px 0}
+  .ftw-picks{gap:2px}
+  .ftw-row{margin:0 14px}
+}
+
 /* How: a progress band stretches across the 30 days */
 .how{background:var(--stone)}
 .how-pin{padding:96px 0}
@@ -311,10 +349,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dark .sec-title{color:var(--on-dark)}
 .dark .sec-sub{color:var(--on-dark-2)}
 
-/* Reviews + FAQ */
-.empty{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border:2px dashed var(--line-2);border-radius:16px;padding:36px 40px}
-.empty h2{font-stretch:125%;font-weight:760;font-size:26px}
-.empty p{color:var(--ink-2)}
+/* FAQ */
 .faq-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px}
 .faq-item{border-top:2px solid var(--ink)}
 .faq-item + .faq-item{border-top:1px solid var(--line)}
@@ -338,7 +373,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .buybar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:none;align-items:center;gap:12px;padding:10px 12px 10px 20px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--on-dark);transition:transform .3s var(--ease)}
 .buybar.is-hidden{transform:translateY(110%)}
 .buybar-info{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-.buybar-info b{font-stretch:125%;font-weight:760;font-size:20px;font-variant-numeric:tabular-nums}
+.buybar-info b{color:var(--yellow);font-stretch:125%;font-weight:760;font-size:20px;font-variant-numeric:tabular-nums}
 .buybar-info span{font-size:13px;color:var(--on-dark-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .buybar .btn{margin-left:auto;min-height:48px}
 .buybar :focus-visible{outline-color:var(--yellow)}
@@ -436,14 +471,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .buy{grid-area:buy;padding-top:0}
 .has-3d .prog{visibility:hidden}
 #gl.top{z-index:60}
-.wipe{position:relative}
-.js .wipe{color:transparent}
-.js .wipe.in{animation:wipetext .9s steps(1,end) forwards}
-.wipe::after{content:"";position:absolute;left:-.08em;right:-.08em;top:18%;height:64%;border-radius:999px;background:linear-gradient(180deg,#ec7a6f,#d2473c 40%,#a8322a);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
-.wipe.in::after{animation:wipebar .9s cubic-bezier(.7,0,.3,1) forwards}
-@keyframes wipebar{0%{transform:scaleX(0);transform-origin:0 50%}45%{transform:scaleX(1);transform-origin:0 50%}55%{transform:scaleX(1);transform-origin:100% 50%}100%{transform:scaleX(0);transform-origin:100% 50%}}
-@keyframes wipetext{0%{color:transparent}50%{color:var(--hc,var(--ink))}100%{color:var(--hc,var(--ink))}}
-.dark .wipe{--hc:var(--on-dark)}
+/* Let headings stay legible throughout the stretch. */
+@media(prefers-reduced-motion:no-preference){
+  .wipe.in,.step.in,.ship-item.in,.ftw-intro.in{transform-origin:0 50%;animation:settle .52s var(--ease) backwards}
+  .step.in:nth-child(2),.ship-item.in:nth-child(2){animation-delay:65ms}
+  .step.in:nth-child(3){animation-delay:130ms}
+  .sample-page.in img{animation:unfold .7s var(--ease) backwards;transform-origin:30% 90%}
+  @keyframes settle{
+    from{transform:translateY(14px) scaleX(.97);opacity:.45}
+    65%{transform:translateY(0) scaleX(1.005);opacity:1}
+    to{transform:none}
+  }
+  @keyframes unfold{from{transform:translateY(14px) rotate(-7deg)}70%{transform:rotate(.8deg)}}
+}
 .stretch-div{position:relative;height:56px;max-width:var(--wrap);margin:0 auto;padding:0 var(--pad);display:flex;align-items:center}
 .stretch-div .peg{position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--ink);z-index:1}
 .stretch-div .peg:first-child{left:var(--pad)}
@@ -463,9 +503,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   .swipe-hint.is-gone{opacity:0}
 }
 @keyframes hintstretch{0%,100%{width:16px}50%{width:30px}}
-@media (min-width:1025px){
-  .how{height:200vh}
-  .how-pin{position:sticky;top:var(--head);min-height:calc(100vh - var(--head));display:flex;flex-direction:column;justify-content:center;padding:48px 0}
+/* The timeline plays once. Let readers continue straight to the sample. */
+.sample{padding:clamp(52px,6vw,88px) 0;background:var(--yellow)}
+.sample-grid{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;max-width:1180px}
+.sample-tag{font-size:15px;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
+.sample-copy .sec-title{font-size:clamp(36px,4.6vw,66px);margin:14px 0 20px;max-width:11em}
+.moves{list-style:none;padding:0;margin:24px 0 30px;display:grid;grid-template-columns:1fr 1fr;gap:0 6%;counter-reset:move}
+.moves li{border-top:1px solid var(--line-2);padding:10px 0;font-weight:650;counter-increment:move}
+.moves li::before{content:counter(move,decimal-leading-zero);font-weight:800;color:var(--red-ink);margin-right:.6em}
+.sample-note{font-size:14px;color:var(--ink-2);margin-top:12px}
+.sample-page{position:relative;width:min(90%,400px);justify-self:center;isolation:isolate;transform:rotate(3deg);transition:transform .45s var(--ease)}
+.sample-page::before,.sample-page img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 10px 24px #49310024,0 1px 3px #4931002b}
+.sample-page::before{content:"";position:absolute;inset:0;background:#fff9ed;transform:rotate(-7deg);z-index:-1}
+@media (hover:hover){.sample-page:hover{transform:rotate(0) translateY(-5px)}}
+@media (max-width:760px){
+  .sample-grid{grid-template-columns:1fr;gap:36px}
+  .sample-page{width:min(86%,335px)}
+  .moves{font-size:clamp(14px,4vw,16px);column-gap:4%}
 }
 @media (max-width:1024px){
   .shop-grid,.box-grid,.faq-grid{grid-template-columns:minmax(0,1fr);gap:40px}
@@ -496,9 +550,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .h1{--st:112.5%;font-size:11.6vw;margin-bottom:28px;line-height:.98}
   .band-front{display:none}
   .lede{font-size:17px}
-  .hero-buy{justify-content:space-between}
-  .hero-price .hp{font-size:40px}
-  .hero-price .hp-sub{font-size:14px}
+  .hero-buy{justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .hero-buy .btn{padding-inline:clamp(12px,4vw,24px)}
+  .hero-price .hp{font-size:clamp(34px,10.8vw,48px)}
+  .hero-price .hp-sub{font-size:clamp(12px,3.55vw,15px)}
   .hero-hint{display:none}
   .stage{aspect-ratio:1}
   .thumbs{gap:8px}
@@ -544,17 +599,18 @@ button{font:inherit;color:inherit;cursor:pointer}
   .week{font-size:12px;padding:3px 6px}
   .step-n{font-size:44px}
   .specs div{grid-template-columns:100px 1fr}
-  .empty{padding:28px}
   .buybar{display:flex}
+  .buybar-info span{white-space:normal}
+  .buybar .btn{padding-inline:clamp(12px,4vw,24px)}
+  .buybar-info span[data-option-label]{display:block}
   .foot{padding-bottom:104px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hero-hint{display:none}
-  .swipe-hint::before{animation:none!important}
   .js .h1 .ch{font-stretch:var(--st,125%);opacity:1;animation:none!important}
-  .wipe::after{display:none}
-  .js .wipe{color:inherit}
+  .kit input:checked + .kit-body{animation:none}
+  .swipe-hint{display:none}
   .js .band{opacity:1}
   .cart-btn.bump,.cart-btn.bump [data-cart-count],.pop,.cart-line.is-new{animation:none}
   *{transition-duration:0s!important;transition-delay:0s!important}
@@ -607,9 +663,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     </h1>
     <div class="hero-stage" id="heroStage" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="hero-props-m.webp"><img class="hero-poster" src="hero-props-d.webp" alt="" fetchpriority="high"></picture><p class="swipe-hint only-3d" id="swipeHint">Swipe the red band</p></div>
     <div class="hero-foot">
-      <p class="lede"><b>The 30-Day Home Band Challenge.</b> Five TPE loop bands, a carry bag and a program of short workouts you can do on the living room floor, one a day for 30 days.</p>
+      <p class="lede"><b>The 30-Day Home Band Challenge.</b> Get five resistance bands, a carry bag and 30 days of 10-minute workouts you can do at home.</p>
       <div class="hero-buy">
-        <p class="hero-price"><span class="hp-sub hp-pre">Kits from</span><span class="hp">$24.99</span><span class="hp-sub">5 bands, bag and the 30-day program</span></p>
+        <p class="hero-price"><span class="hp-sub hp-pre">Kits from</span><span class="hp">$24.99</span><span class="hp-sub hp-free"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 18H2V5h12v13H9m5-10h4l4 5v5h-2m-6 0h2m-2-5h8"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Free US shipping</span></p>
         <a class="btn btn-primary" href="#shop">See the kits</a>
       </div>
     </div>
@@ -621,7 +677,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="wrap shop-grid">
     <div class="shop-head">
       <h2 id="buyTitle" class="wipe">Pick your kit</h2>
-      <p class="buy-lede">Every kit has five TPE loop bands, a carry bag and the 30-day program as a printable PDF.</p>
+      <p class="buy-lede">Every kit includes five TPE loop bands, a carry bag and the printable 30-day plan. <a class="sample-link" href="#sample">Preview week one</a></p>
     </div>
     <div class="gallery">
       <div class="stage" id="stage" data-sets="1">
@@ -669,7 +725,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <button type="button" id="addToCart" class="btn btn-primary btn-block js-add">Add to cart</button>
       </div>
       <ul class="assure">
-        <li><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Ships from a US warehouse in 3 to 7 days, tracking included</li>
+        <li><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>Free US shipping with tracking. Delivery in 4 to 10 business days.</li>
         <li><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>30-day returns</li>
       </ul>
 
@@ -686,7 +742,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="cart-foot" id="cartFoot" hidden>
           <div class="cart-sub"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
           <p class="cart-note" id="cartPackages" hidden>Items may arrive in separate packages.</p>
-          <p class="cart-note">Ships from a US warehouse in 3 to 7 days, with tracking. Free US shipping.</p>
+          <p class="cart-note">Free US shipping with tracking. Most orders arrive in 4 to 10 business days.</p>
           <button type="button" id="checkout" class="btn btn-primary btn-block">Check out</button>
         </div>
         <div class="pay" id="pay" hidden>
@@ -712,7 +768,7 @@ button{font:inherit;color:inherit;cursor:pointer}
           <ul class="pay-sum" id="doneItems"></ul>
           <p>Your 30-day plan is ready now. Save it to your phone or print it, and start on day 1 when your bands arrive.</p>
           <a class="btn btn-primary btn-block plan-dl" href="/plan/269abcdafd1a84aa/home-loopz-30-day-plan.pdf" download="Home Loopz 30-Day Plan.pdf" target="_blank" rel="noopener">Download your 30-day plan (PDF)</a>
-          <p>Check your email for tracking. Your kit ships from our US warehouse in 1 to 3 business days.</p>
+          <p>We’ll email tracking when your kit ships in 1 to 3 business days. Allow 4 to 10 business days in total for delivery.</p>
         </div>
       </section>
     </div>
@@ -741,240 +797,31 @@ button{font:inherit;color:inherit;cursor:pointer}
       <li><b>X-Heavy</b><span class="dots" aria-hidden="true">&#9679;&#9679;&#9679;&#9679;&#9679;</span><span class="lb">30 to 40 lb</span></li>
     </ol>
     <p class="box-note">Resistance is approximate, per manufacturer.</p>
-    <div class="ftw" id="ftw">
-      <p class="ftw-label">Feel the weight. Pick a band and pull it.</p>
-      <div class="ftw-picks" role="radiogroup" aria-label="Band">
-        <button type="button" role="radio" aria-checked="true" data-i="0" style="--c:#3bbf3a" aria-label="X-Light"></button>
-        <button type="button" role="radio" aria-checked="false" data-i="1" style="--c:#1f3fb4" aria-label="Light"></button>
-        <button type="button" role="radio" aria-checked="false" data-i="2" style="--c:#f6d01f" aria-label="Medium"></button>
-        <button type="button" role="radio" aria-checked="false" data-i="3" style="--c:#e3241c" aria-label="Heavy"></button>
-        <button type="button" role="radio" aria-checked="false" data-i="4" style="--c:#1d1d20" aria-label="X-Heavy"></button>
+    <section class="ftw" id="ftw" aria-labelledby="ftwTitle">
+      <div class="ftw-intro">
+        <h3 id="ftwTitle">Hit the zone</h3>
+        <p id="ftwHelp">Pick a band. Pull the black handle right. Release when the zone turns green. Hit all three targets.</p>
+        <div class="ftw-picks" role="radiogroup" aria-label="Band">
+          <button type="button" role="radio" aria-checked="true" data-i="0" style="--c:#3bbf3a" aria-label="X-Light"></button>
+          <button type="button" role="radio" aria-checked="false" data-i="1" style="--c:#1f3fb4" aria-label="Light"></button>
+          <button type="button" role="radio" aria-checked="false" data-i="2" style="--c:#f6d01f" aria-label="Medium"></button>
+          <button type="button" role="radio" aria-checked="false" data-i="3" style="--c:#e3241c" aria-label="Heavy"></button>
+          <button type="button" role="radio" aria-checked="false" data-i="4" style="--c:#1d1d20" aria-label="X-Heavy"></button>
+        </div>
+        <p class="ftw-weight"><b id="ftwName">X-Light</b> <span id="ftwLb">5 to 10 lb</span></p>
       </div>
-      <canvas class="ftw-pad" id="ftwPad" height="140" tabindex="0" aria-label="Band. Drag it, or use the arrow keys to stretch and Enter to let go."></canvas>
-      <p class="ftw-read"><b id="ftwName">X-Light</b> <span id="ftwLb">5 to 10 lb</span> <span class="ftw-ten">Tension <b id="ftwTen">0</b>%</span></p>
-    </div>
-<style>
-.ftw{margin:18px 0 6px;padding:14px 14px 10px;border:2px solid var(--ink,#1e1b16);border-radius:16px;background:rgba(255,255,255,.35)}
-.ftw-label{margin:0 0 10px;font-size:14px;font-weight:600}
-.ftw-picks{display:flex;gap:10px;margin-bottom:8px}
-.ftw-picks button{width:30px;height:30px;border-radius:50%;border:2px solid var(--ink,#1e1b16);background:var(--c);cursor:pointer;padding:0}
-.ftw-picks button[aria-checked="true"]{box-shadow:0 0 0 3px #ffd23f,0 0 0 5px var(--ink,#1e1b16)}
-.ftw-pad{display:block;width:100%;height:140px;touch-action:none;cursor:grab;border-radius:10px;-webkit-user-select:none;user-select:none}
-.ftw-pad:active{cursor:grabbing}
-.ftw-pad:focus-visible,.ftw-picks button:focus-visible{outline:3px solid var(--ink,#1e1b16);outline-offset:3px}
-.ftw-read{margin:6px 0 0;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
-.ftw-ten{margin-left:auto}
-</style>
-<script>
-(function(){
-  /* "Feel the weight": a TPE loop band hooked over a steel peg on the left and a rubber grip
-     you drag on the right, seen from slightly above. The loop is a belt around the two posts:
-     the near strand shows the real printed face (sliced from the product photo), the far strand
-     shows its inner face through the loop. Stretching thins the band (volume is kept), lightens it
-     and smooths the creases it has when slack. The grip is a mass on the band's nonlinear spring,
-     pulled by the finger through a stiff hand spring, so heavier bands lag further behind. */
-  var BANDS=[{n:'X-Light',lb:'5 to 10 lb',c:'#3bbf3a',k:1},{n:'Light',lb:'10 to 15 lb',c:'#1f3fb4',k:1.8},{n:'Medium',lb:'15 to 20 lb',c:'#f6d01f',k:3},{n:'Heavy',lb:'20 to 30 lb',c:'#e3241c',k:4.8},{n:'X-Heavy',lb:'30 to 40 lb',c:'#1d1d20',k:7.5}];
-  var cv=document.getElementById('ftwPad'); if(!cv) return;
-  var ctx=cv.getContext('2d');
-  var tenEl=document.getElementById('ftwTen'), nameEl=document.getElementById('ftwName'), lbEl=document.getElementById('ftwLb');
-  var H=140, KB=460, KH=3300, AX=1.5;
-  /* view: ground depth squashed by KY, wrap radius R, post radius RP and height HP, band face HW0 */
-  var KY=0.62, R=12, RP=10.5, HP=44, HW0=24, NS=34, NA=14;
-  var cur=0, W=320, D=1, L0=128, A={x:34,y:84}, E={x:0,y:0}, V={x:0,y:0}, T={x:0,y:0}, grab={x:0,y:0};
-  var q=0, qv=0, drag=false, keyHand=-1, raf=0, last=0, shown=-1, imgs=[], cols=[], tension=0, prevVy=0, step10=0;
-  var rmq=window.matchMedia('(prefers-reduced-motion: reduce)');
-  function rm(){return rmq.matches;}
-  function hexc(h){return [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
-  function avg(im){
-    try{var c=document.createElement('canvas');c.width=32;c.height=8;var x=c.getContext('2d');
-      x.drawImage(im,im.naturalWidth*0.32,im.naturalHeight*0.3,im.naturalWidth*0.5,im.naturalHeight*0.45,0,0,32,8);
-      var d=x.getImageData(0,0,32,8).data,r=0,g=0,b=0,n=d.length/4;for(var k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2];}return [r/n,g/n,b/n];}catch(e){return null;}
-  }
-  function img(i){if(!imgs[i]){var im=new Image();im.decoding='async';im.onload=function(){cols[i]=avg(im);if(i===cur)draw();};im.src='ftw-band-'+i+'.webp';imgs[i]=im;}return imgs[i];}
-  function col(){return cols[cur]||hexc(BANDS[cur].c);}
-  function rgb(c,s,add,a){var f=function(v){return Math.max(0,Math.min(255,Math.round(v*s+add)));};return 'rgba('+f(c[0])+','+f(c[1])+','+f(c[2])+','+(a==null?1:a)+')';}
-  function rest(){E.x=A.x+L0;E.y=A.y;V.x=V.y=0;q=qv=0;}
-  function size(){
-    var r=cv.getBoundingClientRect(); if(!r.width) return;
-    W=r.width; D=Math.min(2,window.devicePixelRatio||1);
-    cv.width=Math.round(W*D); cv.height=Math.round(H*D);
-    A.x=34; A.y=84; L0=Math.round(Math.min(W*0.4,200)); rest(); draw();
-  }
-  function kb(){return KB*BANDS[cur].k;}
-  function reach(){return Math.min(W-20-A.x,L0*2.4);}
-  function ymin(){return HP+6;} function ymax(){return H-12;}
-  /* axial force of the band for an extension x (px): stiffens as it stretches, barely pushes when slack */
-  function axial(x){return x>0?kb()*x*(1+AX*(x/L0)*(x/L0)):kb()*x;}
-  function clampTarget(){
-    var dx=T.x-A.x, dy=T.y-A.y, L=Math.hypot(dx,dy)||1, ang=Math.atan2(dy,dx), lim=0.95;
-    ang=Math.max(-lim,Math.min(lim,ang)); L=Math.max(L0*0.42,Math.min(reach(),L));
-    T.x=A.x+Math.cos(ang)*L; T.y=Math.max(ymin(),Math.min(ymax(),A.y+Math.sin(ang)*L));
-  }
-  function step(h){
-    var dx=E.x-A.x, dy=E.y-A.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, F=axial(L-L0);
-    var k=kb(), fx=-F*ux, fy=-F*uy-k*0.35*dy, c=2*(rm()||L<L0?1:0.4)*Math.sqrt(k*(1+AX*0.3));
-    if(drag){var kh=KH; fx+=kh*(T.x-E.x); fy+=kh*(T.y-E.y); c=2*(rm()?1:0.55)*Math.sqrt(kh+k);}
-    V.x+=(fx-c*V.x)*h; V.y+=(fy-c*V.y)*h; E.x+=V.x*h; E.y+=V.y*h;
-    /* keep the grip in a sane range: never folded back onto the peg, never past full stretch */
-    dx=E.x-A.x; dy=E.y-A.y; L=Math.hypot(dx,dy)||1;
-    var lo=L0*0.4, hi=reach()+6;
-    if(L<lo||L>hi){var Lc=L<lo?lo:hi, vr=(V.x*dx+V.y*dy)/L; E.x=A.x+dx/L*Lc; E.y=A.y+dy/L*Lc; if((L<lo&&vr<0)||(L>hi&&vr>0)){V.x-=1.2*vr*dx/L; V.y-=1.2*vr*dy/L;}}
-    if(E.x<A.x+L0*0.3){E.x=A.x+L0*0.3; if(V.x<0)V.x*=-0.2;}
-    E.y=Math.max(ymin()-4,Math.min(ymax()+2,E.y));
-    /* first transverse mode: higher pitch under tension, kicked by sideways acceleration */
-    var ext=Math.max(0,L-L0)/L0, wq=2*Math.PI*(3.2+6*Math.sqrt(ext)*Math.sqrt(BANDS[cur].k)), ay=(V.y-prevVy)/h; prevVy=V.y;
-    if(rm()){q=0;qv=0;} else {qv+=(-wq*wq*q-2*0.11*wq*qv-0.04*ay*Math.min(1,ext*3))*h; q+=qv*h; q=Math.max(-14,Math.min(14,q));}
-  }
-  function tick(now){
-    raf=0; var dt=last?Math.min(0.05,(now-last)/1000):1/60; last=now;
-    var n=Math.ceil(dt*480), h=dt/n; for(var i=0;i<n;i++) step(h);
-    draw(); buzz();
-    var settled=!drag&&Math.abs(V.x)+Math.abs(V.y)<1.5&&Math.abs(E.x-A.x-L0)<0.4&&Math.abs(E.y-A.y)<0.4&&Math.abs(q)<0.2&&Math.abs(qv)<2;
-    if(settled){rest();draw();last=0;} else raf=requestAnimationFrame(tick);
-  }
-  function go(){if(!raf){last=0;raf=requestAnimationFrame(tick);}}
-
-  var LX=-0.45, LG=0.89; /* light from the upper left, toward the viewer (ground plane) */
-  function draw(){
-    var b=BANDS[cur], c=col(), im=img(cur), ok=im.complete&&im.naturalWidth, i, k;
-    ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W,H);
-    var yc=A.y, ax=A.x, ag=A.y, ex=E.x, eg=yc+(E.y-yc)/KY;
-    var dx=ex-ax, dg=eg-ag, Lg=Math.hypot(dx,dg)||1, ux=dx/Lg, ug=dg/Lg, nx=-ug, ng=ux;
-    var Lp=Math.hypot(E.x-A.x,E.y-A.y), ext=Math.max(0,Lp-L0)/L0;
-    var Cn=2*L0*1.01+2*Math.PI*R, exc=(Cn-(2*Lg+2*Math.PI*R))/2;
-    var bow=exc>0?Math.min(0.3*Lg,2*Math.sqrt(exc*Lg)/Math.PI):0;
-    var lam=Math.max(1,(2*Lp+2*Math.PI*R)/Cn), qq=0.6*q;
-    tension=Math.min(1,axial(ext*L0)/(KB*7.5*0.55*L0*(1+AX*0.3)));
-    var slackA=Math.max(0,Math.min(1,1-(Lp-L0*0.92)/(0.14*L0)));
-    function hwAt(s){return HW0*(1-(1-1/Math.sqrt(lam))*(0.72+0.28*Math.sin(Math.PI*s)));}
-    /* sample the belt: near strand A->E, wrap round the grip, far strand E->A, wrap round the peg */
-    var P=[];
-    function strand(sign,amp){
-      for(i=0;i<=NS;i++){var s=sign>0?i/NS:1-i/NS, sn=Math.sin(Math.PI*s), off=R+amp*sn+0.08*bow*Math.sin(2*Math.PI*s);
-        var dof=amp*Math.PI*Math.cos(Math.PI*s)+0.16*Math.PI*bow*Math.cos(2*Math.PI*s);
-        var mx=sign*nx*Lg-ux*dof, mg=sign*ng*Lg-ug*dof, ml=Math.hypot(mx,mg)||1;
-        P.push({x:ax+dx*s+sign*nx*off, g:ag+dg*s+sign*ng*off, nx:mx/ml, ng:mg/ml, hw:hwAt(s), s:s, k:sign>0?1:2});}
-    }
-    function wrap(cx,cg,dir){
-      for(i=1;i<NA;i++){var th=Math.PI*i/NA, cs=Math.cos(th), sn=Math.sin(th);
-        var vx=dir*(nx*cs+ux*sn), vg=dir*(ng*cs+ug*sn);
-        P.push({x:cx+R*vx, g:cg+R*vg, nx:vx, ng:vg, hw:hwAt(0), s:0, k:0});}
-    }
-    strand(1,bow+qq); wrap(ex,eg,1); strand(-1,bow-qq); wrap(ax,ag,-1);
-    var M=P.length;
-    for(i=0;i<M;i++){P[i].sx=P[i].x; P[i].sy=yc+(P[i].g-yc)*KY;}
-    /* contact shadow on the card */
-    ctx.save(); ctx.translate(-2000,0); ctx.shadowColor='rgba(60,40,0,'+(0.30-0.06*Math.min(1,ext)).toFixed(3)+')'; ctx.shadowBlur=7*D; ctx.shadowOffsetX=(2000+2)*D; ctx.shadowOffsetY=(4+2*Math.min(1,ext))*D;
-    ctx.lineWidth=4; ctx.lineJoin='round'; ctx.strokeStyle='#000'; ctx.beginPath(); ctx.moveTo(P[0].sx,P[0].sy+2); for(i=1;i<M;i++) ctx.lineTo(P[i].sx,P[i].sy+2); ctx.closePath(); ctx.stroke();
-    ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(A.x+3,A.y+2,RP+2,(RP+2)*KY,0,0,7); ctx.ellipse(E.x+3,E.y+2,RP+2,(RP+2)*KY,0,0,7); ctx.fill(); ctx.restore();
-    /* painter's order: far quads and their rim, the posts, then near quads and their rim */
-    var back=[], frontQ=[];
-    for(k=0;k<M;k++){var p0=P[k], p1=P[(k+1)%M], it={d:(p0.g+p1.g)/2, a:p0, b:p1, i:k}; ((p0.ng+p1.ng)/2>0.02?frontQ:back).push(it);}
-    function byD(u,v){return u.d-v.d;} back.sort(byD); frontQ.sort(byD);
-    var lite=1+0.10*Math.min(1,ext), dFront=Math.max(0,nx*LX+ng*LG), sFront=0.55+0.5*dFront;
-    var sw=(im.naturalWidth||760)*0.82/NS, sh=(im.naturalHeight||138)*0.74, sy0=(im.naturalHeight||138)*0.06;
-    function quad(it,front){
-      var a=it.a, e2=it.b, mnx=(a.nx+e2.nx)/2, mng=(a.ng+e2.ng)/2, h0=a.hw, h1=e2.hw;
-      if(front&&a.k===1&&e2.k===1&&ok){
-        var hh=(h0+h1)/2, s0=Math.min(a.s,e2.s), px=(im.naturalWidth*0.09)+s0*im.naturalWidth*0.82;
-        var fx=a.s<e2.s?a:e2, tx=a.s<e2.s?e2:a;
-        ctx.setTransform(D*(tx.sx-fx.sx)/sw, D*(tx.sy-fx.sy)/sw, 0, D*hh/sh, D*fx.sx, D*(fx.sy-hh));
-        ctx.drawImage(im,px,sy0,sw*1.08,sh,0,0,sw*1.08,sh);
-        ctx.setTransform(D,0,0,D,0,0); return;
-      }
-      var shd;
-      if(front){ shd=Math.min(1.12,(0.55+0.5*Math.max(0,mnx*LX+mng*LG))/sFront); }
-      else { shd=0.40+0.22*Math.max(0,-(mnx*LX+mng*LG)); }
-      var ox=(e2.sx-a.sx), oy=(e2.sy-a.sy), ol=Math.hypot(ox,oy)||1, ex2=0.45*ox/ol, ey2=0.45*oy/ol;
-      ctx.fillStyle=rgb(c,shd*lite,front?6*Math.min(1,ext):0);
-      ctx.beginPath(); ctx.moveTo(a.sx-ex2,a.sy-ey2); ctx.lineTo(e2.sx+ex2,e2.sy+ey2); ctx.lineTo(e2.sx+ex2,e2.sy-h1+ey2); ctx.lineTo(a.sx-ex2,a.sy-h0-ey2); ctx.closePath(); ctx.fill();
-    }
-    function rim(list,style,lw){
-      var ord=list.slice().sort(function(u,v){return u.i-v.i;}), prev=-9;
-      ctx.strokeStyle=style; ctx.lineWidth=lw; ctx.lineJoin='round'; ctx.beginPath();
-      for(var r=0;r<ord.length;r++){var it=ord[r]; if(it.i!==(prev+1)%M) ctx.moveTo(it.a.sx,it.a.sy-it.a.hw); ctx.lineTo(it.b.sx,it.b.sy-it.b.hw); prev=it.i;}
-      ctx.stroke();
-    }
-    for(k=0;k<back.length;k++) quad(back[k],false);
-    rim(back,rgb(c,0.8,46,0.85),1.2);
-    if(ag<eg){post(A.x,A.y,0);post(E.x,E.y,1);} else {post(E.x,E.y,1);post(A.x,A.y,0);}
-    for(k=0;k<frontQ.length;k++) quad(frontQ[k],true);
-    rim(frontQ,'rgba(255,255,255,0.34)',1);
-    /* near strand overlays: stress whitening, a sliding sheen, creases when slack, edge on the card */
-    var F=[]; for(i=0;i<=NS;i++) F.push(P[i]);
-    function face(v0,v1){ctx.beginPath(); for(i=0;i<=NS;i++){var p=F[i]; i?ctx.lineTo(p.sx,p.sy-p.hw*v0):ctx.moveTo(p.sx,p.sy-p.hw*v0);} for(i=NS;i>=0;i--){var p2=F[i]; ctx.lineTo(p2.sx,p2.sy-p2.hw*v1);} ctx.closePath();}
-    var wht=0.16*Math.min(1,ext*1.3);
-    if(wht>0.004){var gw=ctx.createLinearGradient(F[0].sx,F[0].sy,F[NS].sx,F[NS].sy); gw.addColorStop(0.05,'rgba(255,255,255,0)'); gw.addColorStop(0.5,'rgba(255,255,255,'+wht.toFixed(3)+')'); gw.addColorStop(0.95,'rgba(255,255,255,0)'); ctx.fillStyle=gw; face(0,1); ctx.fill();}
-    var ang=Math.atan2(E.y-A.y,E.x-A.x), uh=0.5+0.36*Math.sin(ang*2.2+(Lp-L0)/L0*1.6)+0.004*q, sa=(0.10+0.2*Math.min(1,ext)+(b.k>7?0.05:0));
-    uh=Math.max(0.12,Math.min(0.88,uh));
-    var gs=ctx.createLinearGradient(F[0].sx,F[0].sy,F[NS].sx,F[NS].sy);
-    gs.addColorStop(0,'rgba(255,255,255,0)'); gs.addColorStop(Math.max(0.01,uh-0.22),'rgba(255,255,255,0)'); gs.addColorStop(uh,'rgba(255,255,255,'+sa.toFixed(3)+')'); gs.addColorStop(Math.min(0.99,uh+0.22),'rgba(255,255,255,0)'); gs.addColorStop(1,'rgba(255,255,255,0)');
-    ctx.fillStyle=gs; face(0.62,0.78); ctx.fill();
-    if(slackA>0.02){
-      var ca=0.2*slackA;
-      for(var side=0;side<2;side++) for(var w=0;w<4;w++){
-        var su=side?0.93-w*0.045:0.07+w*0.045, fi=Math.min(NS-1,Math.floor(su*NS)), p=F[fi], pn=F[fi+1], t=su*NS-fi;
-        var bx=p.sx+(pn.sx-p.sx)*t, by=p.sy+(pn.sy-p.sy)*t, hw=p.hw, tilt=(side?-1:1)*(2.5+w*0.8)*(w%2?1:-0.6);
-        ctx.lineWidth=0.9; ctx.strokeStyle='rgba(0,0,0,'+(ca*(1-w*0.18)).toFixed(3)+')';
-        ctx.beginPath(); ctx.moveTo(bx,by-1); ctx.quadraticCurveTo(bx+tilt*0.8,by-hw*0.5,bx+tilt,by-hw+1.5); ctx.stroke();
-        ctx.strokeStyle='rgba(255,255,255,'+(ca*0.8*(1-w*0.18)).toFixed(3)+')';
-        ctx.beginPath(); ctx.moveTo(bx+1,by-1); ctx.quadraticCurveTo(bx+1+tilt*0.8,by-hw*0.5,bx+1+tilt,by-hw+1.5); ctx.stroke();
-      }
-    }
-    ctx.strokeStyle='rgba(0,0,0,0.28)'; ctx.lineWidth=1; ctx.beginPath(); for(i=0;i<=NS;i++){var pb=F[i]; i?ctx.lineTo(pb.sx,pb.sy):ctx.moveTo(pb.sx,pb.sy);} ctx.stroke();
-    /* where the finger is, when the band is holding the grip back */
-    if(drag&&keyHand<0){var lag=Math.hypot(T.x-E.x,T.y-E.y); if(lag>10){ctx.strokeStyle='rgba(30,27,22,.28)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(E.x,E.y-HP);ctx.lineTo(T.x,T.y-HP);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(T.x,T.y-HP,9,0,7);ctx.stroke();}}
-    var pct=Math.round(tension*100); if(pct!==shown){shown=pct; tenEl.textContent=pct;}
-  }
-  function post(x,y,grip){
-    var top=y-HP, ry=RP*KY;
-    var g=ctx.createLinearGradient(x-RP,0,x+RP,0);
-    if(grip){g.addColorStop(0,'#141312');g.addColorStop(0.3,'#55524c');g.addColorStop(0.55,'#2a2825');g.addColorStop(1,'#0c0b0a');}
-    else {g.addColorStop(0,'#4b4e52');g.addColorStop(0.28,'#d4d8dc');g.addColorStop(0.5,'#8d9196');g.addColorStop(1,'#35373a');}
-    ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x-RP,top); ctx.lineTo(x-RP,y); ctx.ellipse(x,y,RP,ry,0,Math.PI,0,true); ctx.lineTo(x+RP,top); ctx.closePath(); ctx.fill();
-    var gt=ctx.createRadialGradient(x-RP*0.35,top-ry*0.4,1,x,top,RP);
-    if(grip){gt.addColorStop(0,'#6a665e');gt.addColorStop(1,'#1c1b19');} else {gt.addColorStop(0,'#f2f4f6');gt.addColorStop(1,'#80858a');}
-    ctx.fillStyle=gt; ctx.beginPath(); ctx.ellipse(x,top,RP,ry,0,0,7); ctx.fill();
-    if(grip){ctx.fillStyle='#ffd23f'; ctx.beginPath(); ctx.ellipse(x,top,4.6,4.6*KY,0,0,7); ctx.fill();}
-  }
-  function buzz(){
-    if(!navigator.vibrate||!drag) return; var st=Math.floor(tension*10);
-    if(st>step10&&tension>0.05) navigator.vibrate(Math.round(5+16*tension));
-    step10=st;
-  }
-  function release(){
-    if(!drag) return; drag=false; keyHand=-1; step10=0;
-    if(navigator.vibrate&&tension>0.08) navigator.vibrate(Math.round(14+30*tension));
-    if(rm()){rest(); draw(); return;}
-    qv+=(Math.random()<0.5?-1:1)*(120+260*tension); go();
-  }
-  function local(e){var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top};}
-  cv.addEventListener('pointerdown',function(e){
-    var p=local(e); drag=true; keyHand=-1; step10=0; cv.setPointerCapture(e.pointerId);
-    var gy=E.y-HP*0.5, dE=Math.hypot(p.x-E.x,p.y-gy); grab.x=dE<70?E.x-p.x:0; grab.y=dE<70?E.y-p.y:HP*0.5;
-    T.x=p.x+grab.x; T.y=p.y+grab.y; clampTarget(); go();
-  });
-  cv.addEventListener('pointermove',function(e){if(!drag||keyHand>=0)return; var p=local(e); T.x=p.x+grab.x; T.y=p.y+grab.y; clampTarget(); go();});
-  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){cv.addEventListener(ev,function(){if(keyHand<0)release();});});
-  cv.addEventListener('keydown',function(e){
-    var k=e.key;
-    if(k==='ArrowRight'||k==='ArrowUp'||k==='ArrowLeft'||k==='ArrowDown'){
-      e.preventDefault(); if(keyHand<0) keyHand=0;
-      keyHand=Math.max(0,Math.min(reach()-L0,keyHand+((k==='ArrowRight'||k==='ArrowUp')?0.1:-0.1)*L0));
-      drag=true; T.x=A.x+L0+keyHand; T.y=A.y; go();
-    } else if(k==='Enter'||k===' '){e.preventDefault(); if(drag) release();}
-  });
-  cv.addEventListener('blur',function(){if(keyHand>=0) release();});
-  document.querySelectorAll('.ftw-picks button').forEach(function(bt){bt.addEventListener('click',function(){
-    cur=+bt.dataset.i; document.querySelectorAll('.ftw-picks button').forEach(function(o){o.setAttribute('aria-checked',o===bt?'true':'false');});
-    nameEl.textContent=BANDS[cur].n; lbEl.textContent=BANDS[cur].lb; drag=false; keyHand=-1; rest(); draw();
-  });});
-  /* load the first band now and the rest once the card is near the screen */
-  img(0);
-  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(x){return x.isIntersecting;})){for(var i=1;i<5;i++)img(i);io.disconnect();}},{rootMargin:'400px'});io.observe(cv);} else for(var j=1;j<5;j++)img(j);
-  window.addEventListener('resize',size); size();
-})();
-</script>
+      <div class="ftw-play">
+        <div class="ftw-row">
+          <span class="ftw-score"><span id="ftwHits">0 / 3</span> <i></i><i></i><i></i></span>
+          <button type="button" id="ftwReset" hidden>Play again ↻</button>
+          <span id="ftwPull">Pull <b id="ftwTen">0</b>%</span>
+        </div>
+        <canvas id="ftwPad" height="140" tabindex="0" role="slider" aria-label="Band pull" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-describedby="ftwHelp ftwKeys"></canvas>
+        <p class="sr-only" id="ftwKeys">Adjust with the arrow keys. Press Enter or Space to release. Escape cancels.</p>
+        <p class="ftw-status" id="ftwStatus" role="status">Drag to start</p>
+      </div>
+    </section>
+    <script defer src="/js/band-game.js"></script>
     <div class="box-grid">
       <figure class="box-photo"><img data-img="bands-set" alt="The five TPE loop bands standing side by side, green, blue, yellow, red and black, with their level printed in white" width="1000" height="1000" loading="lazy" decoding="async"></figure>
       <dl class="specs">
@@ -1017,7 +864,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <div class="day-labels" id="dayLabels"></div>
       </div>
       <ol class="steps">
-        <li class="step"><p class="step-n" aria-hidden="true">1</p><div><h3>Start light</h3><p>Pick green or blue for your first week. The colors go from light to heavy.</p>
+        <li class="step"><p class="step-n" aria-hidden="true">1</p><div><h3>Start light</h3><p>Start with green or blue. The plan suggests a band for each move.</p>
           <div class="swatches" aria-hidden="true"><i style="background:#3bbf3a"></i><i style="background:#1f3fb4"></i><i style="background:#f6d01f"></i><i style="background:#e3241c"></i><i style="background:#1d1d20"></i></div></div></li>
         <li class="step"><p class="step-n" aria-hidden="true">2</p><div><h3>Do the day</h3><p>Open the program and follow the day's four moves for about 10 minutes.</p></div></li>
         <li class="step"><p class="step-n" aria-hidden="true">3</p><div><h3>Move up a color</h3><p>When a band feels easy, switch to the next one. Keep going to day 30.</p></div></li>
@@ -1026,22 +873,34 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
 </section>
 
-<section class="sec dark" id="shipping" aria-labelledby="shipTitle">
-  <div class="wrap">
-    <h2 class="sec-title wipe" id="shipTitle">Shipping and returns</h2>
-    <p class="sec-sub">US addresses only for now.</p>
-    <div class="ship-grid">
-      <div class="ship-item"><h3>3 to 7 days</h3><p>Orders ship from a warehouse in the US. You get a tracking link by email when your order leaves. Kits with more than one product may arrive in separate packages.</p></div>
-      <div class="ship-item"><h3>30-day returns</h3><p>Not for you? Start a return within 30 days of delivery through the contact page.</p></div>
+<section class="sample" id="sample" aria-labelledby="sampleTitle">
+  <div class="wrap sample-grid">
+    <div class="sample-copy">
+      <p class="sample-tag">Day 1 &nbsp; / &nbsp; Lower body</p>
+      <h2 class="sec-title wipe" id="sampleTitle">Your first 10 minutes</h2>
+      <p>Warm up for a minute. Do each move for 40 seconds, then rest for 20. Go through the list twice and cool down for a minute.</p>
+      <ol class="moves">
+        <li>Band squat</li><li>Lateral walk</li>
+        <li>Glute bridge</li><li>Clamshell</li>
+      </ol>
+      <a class="btn btn-primary" href="/week-one.pdf" target="_blank" rel="noopener">Open week one (PDF)
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17 17 3M5 3h12v12"/></svg>
+      </a>
+      <p class="sample-note">One sample page. Get the full 30-day PDF with any kit.</p>
     </div>
+    <a class="sample-page" href="/week-one.pdf" target="_blank" rel="noopener" aria-label="View the first week of workouts in a new tab (one-page PDF)">
+      <img src="/week-one.webp" width="850" height="1100" alt="Week 1 of the Home Loopz plan with seven workouts and a band guide" loading="lazy" decoding="async">
+    </a>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="revTitle" style="padding-bottom:0">
+<section class="sec dark" id="shipping" aria-labelledby="shipTitle">
   <div class="wrap">
-    <div class="empty">
-      <div><h2 id="revTitle">Reviews</h2><p>Reviews from real buyers show up here after launch.</p></div>
-      <a class="btn btn-line" href="#shop">Get the first set</a>
+    <h2 class="sec-title wipe" id="shipTitle">Shipping and returns</h2>
+    <p class="sec-sub">Free shipping to US addresses only.</p>
+    <div class="ship-grid">
+      <div class="ship-item"><h3>4 to 10 business days</h3><p>Most orders arrive in 4 to 10 business days, including 1 to 3 business days for processing. We email tracking when your order ships. Kits with more than one product may arrive in separate packages.</p></div>
+      <div class="ship-item"><h3>30-day returns</h3><p>Not for you? Start a return within 30 days of delivery through the contact page.</p></div>
     </div>
   </div>
 </section>
@@ -1084,7 +943,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </details>
 <details class="faq-item">
   <summary>When will my order arrive?</summary>
-  <p>Orders ship from a warehouse in the US and usually arrive in 3 to 7 days. You get a tracking link by email. Kits with more than one product may arrive in separate packages. We ship to US addresses only for now.</p>
+  <p>Most orders arrive in 4 to 10 business days. That includes 1 to 3 business days for processing and 3 to 7 business days in transit. We email tracking when your order ships. Kits with more than one product may arrive in separate packages. We ship to Free shipping to US addresses only.</p>
 </details>
 <details class="faq-item">
   <summary>Can I return it?</summary>
@@ -1112,7 +971,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </footer>
 
 <div class="buybar" role="region" aria-label="Quick buy">
-  <div class="buybar-info"><b data-price>$24.99</b><span><span data-option-label>Starter kit</span>, ships in 3 to 7 days</span></div>
+  <div class="buybar-info"><b data-price>$24.99</b><span><span data-option-label>Starter kit</span> Free US shipping</span></div>
   <button type="button" class="btn btn-yellow js-add">Add to cart</button>
 </div>
 
@@ -1548,8 +1407,7 @@ var CATALOG = {
     return "M" + r + ",0 H" + (w - r) + " A" + r + "," + r + " 0 0 1 " + (w - r) + "," + hgt + " H" + r + " A" + r + "," + r + " 0 0 1 " + r + ",0 Z " +
       "M" + r + "," + strip + " H" + (w - r) + " A" + ri + "," + ri + " 0 0 1 " + (w - r) + "," + (hgt - strip) + " H" + r + " A" + ri + "," + ri + " 0 0 1 " + r + "," + strip + " Z";
   }
-  /* every animation is trigger-once and time-based: when an element first comes into view it
-     plays by itself for DUR ms and then stays in its final state; scrolling never moves it again */
+  /* Timed SVG reveals play once on entry. */
   var progT = new WeakMap(), DUR = 1300;
   /* write a DOM attribute only when it changes, so settled animations stop invalidating layout on scroll */
   function setA(el, k, v) { var c = el.__hlA || (el.__hlA = {}); if (c[k] !== v) { c[k] = v; el.setAttribute(k, v); } }
@@ -1618,20 +1476,14 @@ var CATALOG = {
   var marks = [[7, "Week 1"], [14, "Week 2"], [21, "Week 3"], [28, "Week 4"]].map(function (m) {
     var w = document.createElement("span"); w.className = "week"; w.style.left = pos(m[0]); w.textContent = m[1]; weeksEl.appendChild(w); return { el: w, day: m[0] };
   });
-  var how = document.getElementById("how"), dayNum = document.getElementById("dayNum");
+  var dayNum = document.getElementById("dayNum");
   var progSvg = document.getElementById("progSvg"), progPath = document.getElementById("progPath");
-  var desktop = window.matchMedia("(min-width: 1025px)");
   var lastDay = -1;
   function howFrame() {
-    var p;
-    if (reduced()) p = 1;
-    else if (desktop.matches) {
-      var r = how.getBoundingClientRect();
-      p = playOnce(how, r.top < window.innerHeight * 0.6, 1600);
-    } else p = progress(track, 0.85, 0.45);
+    var p = reduced() ? 1 : playOnce(track, track.getBoundingClientRect().top < window.innerHeight * .8, 1450);
     HL.howP = p;
     var day = Math.max(1, Math.round(1 + p * 29));
-    var H = 40, x = (day - 1) / 29 * track.clientWidth, W = Math.max(H * 1.4, 12 + x + 14);
+    var H = 40, x = p * track.clientWidth, W = Math.max(H * 1.4, 12 + x + 14);
     setA(progSvg, "width", W.toFixed(1)); setA(progSvg, "height", String(H)); setA(progSvg, "viewBox", "0 0 " + W.toFixed(1) + " " + H);
     setA(progPath, "d", stretchPath(W, H, H * (0.3 - 0.12 * p)));
     if (day !== lastDay) {
@@ -1651,32 +1503,16 @@ var CATALOG = {
     try { localStorage.setItem("hl-swiped", "1"); } catch (err) {}
   });
 
-  /* ---------- v5 motion: headline reacts to scroll speed ---------- */
-  var heroEl = document.getElementById("hero");
-  var vel = { x: 1, v: 0, target: 1 }, lastSY = window.scrollY, lastST = performance.now(), velRaf = 0;
-  function velTick(now) {
-    velRaf = 0;
-    vel.target += (1 - vel.target) * 0.12;
-    var a = -170 * (vel.x - vel.target) - 16 * vel.v;
-    vel.v += a / 60; vel.x += vel.v / 60;
-    heroLines.forEach(function (ln) { ln.style.transform = "scaleX(" + vel.x.toFixed(4) + ")"; });
-    if (Math.abs(vel.x - 1) > 0.0005 || Math.abs(vel.v) > 0.001 || vel.target > 1.0005) velRaf = requestAnimationFrame(velTick);
-    else heroLines.forEach(function (ln) { ln.style.transform = ""; });
-  }
-  window.addEventListener("scroll", function () {
-    var now = performance.now(), dy = Math.abs(window.scrollY - lastSY), dt = Math.max(8, now - lastST);
-    lastSY = window.scrollY; lastST = now;
-    return; /* no scroll-speed stretch: motion only plays once on entry */
-    vel.target = Math.max(vel.target, 1 + Math.min(0.05, (dy / dt) * 0.012));
-    if (!velRaf) velRaf = requestAnimationFrame(velTick);
-  }, { passive: true });
-
-  /* ---------- v5 motion: section headings wipe in behind a band stroke ---------- */
-  var wipes = document.querySelectorAll(".wipe");
-  if (reduced() || !("IntersectionObserver" in window)) wipes.forEach(function (w) { w.classList.add("in"); });
-  else {
-    var wio = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); wio.unobserve(e.target); } }); }, { threshold: 0.6 });
-    wipes.forEach(function (w) { wio.observe(w); });
+  /* One observer for short entry animations. Content stays visible without JS. */
+  if (!reduced() && "IntersectionObserver" in window) {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        reveal.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".wipe,.step,.ftw-intro,.sample-page,.ship-item").forEach(function (el) { reveal.observe(el); });
   }
 
   /* ---------- v5 motion: stretch dividers between sections ---------- */
@@ -2290,7 +2126,7 @@ function start() {
   /* u, v inside the hero stage box; z in px (negative = behind the type); len = biggest side as a share of the box height */
   const HERO_D = {
     bag1: [0.8, 0.45, -100, 0.6, [0.3, -0.55, 0.16]], grip: [0.16, 0.56, 120, 0.4, [0.35, 0.65, -0.35]], rope: [0.46, 0.24, 50, 0.66, [0.12, -0.2, 0.04]],
-    black1: [0.93, 0.7, 40, 0.32, [1.05, 0.35, 0.55]], green1: [0.22, -0.02, -230, 0.42, [1.25, -0.3, -0.35]], blue1: [0.34, 0.86, -60, 0.32, [1.2, 0.25, -0.25]], yellow1: [-0.16, 1.0, 90, 0.28, [0.95, -0.5, 0.4]]
+    black1: [0.88, 0.77, 40, 0.29, [1.05, 0.35, 0.55]], green1: [0.26, -0.06, -230, 0.39, [1.25, -0.3, -0.35]], blue1: [0.34, 0.86, -60, 0.32, [1.2, 0.25, -0.25]], yellow1: [-0.15, .95, 90, 0.28, [0.95, -0.5, 0.4]]
   };
   const HERO_M = {
     bag1: [0.86, 0.5, -60, 0.64, [0.3, -0.5, 0.2]], grip: [0.16, 0.56, 90, 0.44, [0.35, 0.65, -0.35]], rope: [0.52, 0.3, 40, 0.56, [0.12, -0.2, 0.05]],
@@ -2300,7 +2136,7 @@ function start() {
   const pointer = { x: new Spring(0, 40, 12), y: new Spring(0, 40, 12) };
   const fineMQ = matchMedia('(hover: hover) and (pointer: fine)');
   window.addEventListener('pointermove', (e) => {
-    if (!fineMQ.matches || reduced() || e.pointerType !== 'mouse') return;
+    if (!fineMQ.matches || reduced() || e.pointerType !== 'mouse' || scrollY > heroEl.offsetHeight) return;
     pointer.x.target = (e.clientX / innerWidth) * 2 - 1; pointer.y.target = (e.clientY / innerHeight) * 2 - 1; request();
   }, { passive: true });
 
@@ -2338,6 +2174,7 @@ function start() {
   });
   const release = () => { if (touchStart) { sPullF.v += 4; touchStart = null; } dragging = false; sPullF.target = sPullB.target = 0; sDrag.target = 0; request(); };
   heroEl.addEventListener('pointerup', release); heroEl.addEventListener('pointercancel', release);
+  heroEl.addEventListener('lostpointercapture', release);
   heroEl.addEventListener('pointerleave', () => { if (!dragging) { sPullF.target = sPullB.target = 0; request(); } });
 
   /* ================= kit flat-lay layouts (model units, v grows downward) ================= */
@@ -2385,7 +2222,19 @@ function start() {
   let time = 0;
   /* idle drift eases in from zero, so the first frame equals the static poster */
   const idleAmp = () => { if (reduced()) return 0; const k = Math.min(1, time / 2.2); return k * k * (3 - 2 * k); };
-  let tKitMax = 0, tHowMax = 0;
+  // Reuse the same 3D models. Restore the previous section on the way back,
+  // with separate enter/exit thresholds so a small scroll cannot restart a flight.
+  function transfer(seconds) {
+    let value = 0, goal = 0;
+    return (enter, leave, dt, skip) => {
+      if (leave) goal = 0;
+      else if (enter) goal = 1;
+      if (skip || reduced()) value = goal;
+      else value += Math.sign(goal - value) * Math.min(Math.abs(goal - value), dt / seconds);
+      return value;
+    };
+  }
+  const toKit = transfer(.92), toBox = transfer(1.08), toTimeline = transfer(.82);
   const redRange = document.createRange();
   const HERO_AR = { m: 1.52, d: 1.24 };
   function heroBox(st) {
@@ -2478,7 +2327,9 @@ function start() {
   function frame(now) {
     raf = 0;
     const t0 = performance.now();
-    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    // Use elapsed time for travel, but cap the physics step on slow devices.
+    const elapsed = last ? (now - last) / 1000 : 1 / 60;
+    const dt = Math.min(0.05, elapsed);
     time += dt;
     const vw = innerWidth, vh = innerHeight, R = rects();
     const ck = vw + 'x' + vh;
@@ -2492,18 +2343,15 @@ function start() {
       catcher.scale.set(vw * PX * 1.4, vh * PX * 1.4, 1);
     }
 
-    /* scroll story weights */
-    const stageDocTop = R.stage.top + scrollY;
-    /* trigger-once: when the kits come into view the bands fly there on a timer and stay */
-    let tKit = HL.playOnce(els.stage, R.stage.top < vh * 0.75, 1500);
-    const pBox = HL.progress(els.box, 0.95, 0.42);
-    let tBox = clamp01(pBox / 0.42);
-    let tHow = HL.playOnce(els.how, R.how.top < vh * 0.7, 1400);
-    /* a timed one-shot is running: keep drawing until it lands, even when the page stops scrolling */
+    // Finish off-screen transitions immediately on deep links or fast navigation.
+    const top = R.stage.top, boxTop = R.box.top, howTop = R.how.top;
+    const tKit = smooth(toKit(top < vh * .68 && scrollY > 50,
+      top > vh * .88 || scrollY < 20, elapsed, R.stage.bottom < 0));
+    const pBox = toBox(boxTop < vh * .8, boxTop > vh, elapsed, R.box.bottom < 0 || R.stage.top > 0);
+    const tBox = smooth(clamp01(pBox / .46));
+    const tHow = smooth(toTimeline(howTop < vh * .82, howTop > vh, elapsed, R.how.bottom < 0 || R.box.top > 0));
     const hp = HL.howP ?? 0;
-    const playing = (tKit > 0 && tKit < 1) || (pBox > 0 && pBox < 1) || (tHow > 0 && tHow < 1) || (hp > 0 && hp < 1);
-    if (reduced()) { tKit = tKit > 0.5 ? 1 : 0; tBox = tBox > 0.5 ? 1 : 0; tHow = tHow > 0.5 ? 1 : 0; }
-    else { tKit = smooth(tKit); tBox = smooth(tBox); tHow = smooth(tHow); }
+    const playing = [tKit, pBox, tHow, hp].some(v => v > 0 && v < 1);
 
     /* springs */
     let busy = false;
@@ -2570,8 +2418,7 @@ function start() {
     }
     if (flights && !actors.some(a => a.flight)) { const d = flights.done; flights = null; canvas.classList.remove('top'); d(); }
 
-    const heroMoving = heroOn && !reduced() && R.hero.bottom > 0;
-    const ropeSwing = rope && heroOn && !reduced();
+    const heroMoving = heroOn && !reduced();
     if (LITE) updateBlobs();
     /* nothing of the 3D scene on screen: the canvas is already clear, so skip the draw */
     const anyVis = mask.visible || actors.some(a => a.holder.visible);
@@ -2579,7 +2426,7 @@ function start() {
     if (anyVis || !lastEmpty) { renderer.render(scene, camera); lastEmpty = !anyVis; }
     if (!glLive) { glLive = true; root.classList.add('gl-live'); }
     perf.frames++; perf.js += performance.now() - t0; perf.calls = renderer.info.render.calls; perf.tris = renderer.info.render.triangles;
-    if (busy || heroMoving || ropeSwing || playing) { last = now; request(); } else last = 0;
+    if (busy || heroMoving || playing) { last = now; request(); } else last = 0;
   }
 
   function updateRope(a, tKit, P) {
