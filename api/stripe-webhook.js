@@ -8,6 +8,8 @@ import { getStripe, json } from '../lib/stripe.js';
 import { decodeCart, normalizeCart, cjGroups } from '../lib/catalog.js';
 import { createOrder } from '../lib/cj.js';
 import { sendOrderEmail } from '../lib/email.js';
+import { createInvoice, getInvoice } from '../lib/solo.js';
+import { sendInvoiceEmail, sendAlert } from '../lib/invoice-email.js';
 
 export const config = { maxDuration: 60 };
 
@@ -47,6 +49,53 @@ export async function fulfilIntent(pi) {
   const results = [];
   for (const o of planFromIntent(pi)) results.push(await createOrder({ ...o, autoPay }));
   return results;
+}
+
+// Fiscalized Solo invoice for a live paid order, then the receipt email. Off unless SOLO_INVOICES=true.
+// A fiscalized invoice can't be deleted, so this never invoices twice: the PaymentIntent's metadata
+// records "pending" before the Solo call and the invoice id after it. A retry that finds "pending"
+// (Solo may or may not have issued it) does nothing and emails the owner to check Solo by hand.
+// Never throws: the order itself must not fail because of invoicing.
+export async function invoiceIntent(pi, { stripe = getStripe() } = {}) {
+  if (process.env.SOLO_INVOICES !== 'true') return { solo: 'off' };
+  try {
+    const cur = await stripe.paymentIntents.retrieve(pi.id);
+    const md = cur.metadata || {};
+    if (md.solo_id) {
+      if (md.solo_mail === '1') return { solo: 'done', broj: md.solo_broj };
+      const inv = await getInvoice(md.solo_id);
+      if (inv) {
+        const m = await sendInvoiceEmail(cur, inv);
+        if (m.sent) await stripe.paymentIntents.update(pi.id, { metadata: { solo_mail: '1' } });
+      }
+      return { solo: 'done', broj: md.solo_broj, resent: true };
+    }
+    if (md.solo_state) {
+      await sendAlert(`Solo invoice needs a check: ${pi.id}`, `The webhook found solo_state=${md.solo_state} (${md.solo_at || ''}) on ${pi.id} and did not try again, so the order is not invoiced twice.\nCheck Solo: if the invoice exists, put its id in the PaymentIntent metadata as solo_id. If not, delete solo_state and resend the webhook event from Stripe.`);
+      return { solo: 'held', state: md.solo_state };
+    }
+    await stripe.paymentIntents.update(pi.id, { metadata: { solo_state: 'pending', solo_at: new Date().toISOString() } });
+    let inv;
+    try {
+      inv = await createInvoice(cur);
+    } catch (e) {
+      // A Solo error code means Solo refused it, so no invoice exists. Anything else (timeout, network) is unknown.
+      const refused = e && e.solo !== undefined && String(e.solo) !== 'non-json';
+      if (refused) await stripe.paymentIntents.update(pi.id, { metadata: { solo_state: 'refused-' + String(e.solo).slice(0, 20) } });
+      console.error('solo invoice failed', pi.id, e && e.message);
+      await sendAlert(`Solo invoice failed: ${pi.id}`, `${e && e.message}\n${refused ? 'Solo refused it, so no invoice was issued.' : 'Unknown result: check Solo for an invoice for this order before doing anything.'}`);
+      return { solo: 'failed' };
+    }
+    await stripe.paymentIntents.update(pi.id, { metadata: { solo_state: 'done', solo_id: inv.id, solo_broj: String(inv.broj_racuna), solo_jir: String(inv.jir || '') } });
+    console.log('solo invoice', pi.id, inv.broj_racuna, inv.jir);
+    const m = await sendInvoiceEmail(cur, inv);
+    if (m.sent) await stripe.paymentIntents.update(pi.id, { metadata: { solo_mail: '1' } });
+    return { solo: 'done', broj: inv.broj_racuna, mail: m.sent, pdf: m.pdf };
+  } catch (e) {
+    console.error('solo step error', pi.id, e && e.message);
+    await sendAlert(`Solo step error: ${pi.id}`, String(e && e.message));
+    return { solo: 'error' };
+  }
 }
 
 export async function fulfil(session) {
@@ -96,14 +145,18 @@ export async function POST(request) {
     if (!process.env.CJ_API_KEY) console.error('CJ_API_KEY is not set: cannot send', pi.id, 'to CJ. Stripe will retry.');
     // email first, so the buyer gets the plan even if CJ fails; never blocks fulfilment
     try { await sendOrderEmail(pi); } catch (e) { console.error('order email error', pi.id, e && e.message); }
+    let orders = null, failed = false;
     try {
-      const orders = await fulfilIntent(pi);
+      orders = await fulfilIntent(pi);
       console.log('cj orders', pi.id, JSON.stringify(orders));
-      return json(200, { received: true, orders });
     } catch (e) {
+      failed = true;
       console.error('fulfil failed', pi.id, e && e.message);
-      return json(500, { error: 'Fulfilment failed, will retry.' });
     }
+    // the sale is paid either way, so the invoice doesn't wait for CJ
+    const invoice = await invoiceIntent(pi);
+    if (failed) return json(500, { error: 'Fulfilment failed, will retry.', invoice });
+    return json(200, { received: true, orders, invoice });
   }
   if (type !== 'checkout.session.completed' && type !== 'checkout.session.async_payment_succeeded') {
     return json(200, { received: true, ignored: type });
