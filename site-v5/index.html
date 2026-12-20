@@ -91,21 +91,33 @@ button{font:inherit;color:inherit;cursor:pointer}
 .h1 .l1{z-index:1}
 .h1 .l2{z-index:3}
 .h1 .l3{z-index:1;padding-top:.04em}
-.band{position:absolute;z-index:2;left:-.22em;top:1.0em;height:.88em;width:100%;pointer-events:none}
-.band-front{z-index:4;clip-path:inset(58% -40px -60px -40px)}
-.band svg{position:absolute;left:0;top:0;height:100%;overflow:visible}
+.band{position:absolute;z-index:-1;left:-.25em;top:1.04em;pointer-events:none;display:none}
+.band svg{display:block;max-width:none;overflow:visible}
 /* static posters of the first 3D frame: shown until WebGL draws, so the hero never starts empty */
 .h1{isolation:isolate}
 .hero-poster{position:absolute;left:-26.086%;top:-1.806%;width:133.03%;height:123.651%;max-width:none;object-fit:contain;object-position:57.194% 41.897%;pointer-events:none}
 .red-poster{position:absolute;z-index:-1;left:-0.278em;top:1.063em;width:7.391em;height:auto;max-width:none;pointer-events:none}
-/* the posters are also the no-WebGL fallback, so the old SVG band stays hidden */
-.h1 .band{display:none}
-.gl-live .hero-poster,.gl-live .red-poster{display:none}
+.gl-live .hero-poster,.gl-live .red-poster,.gl-live .band{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .js:not(.gl-live):not(.intro-done) .band{display:block}
+  .js:not(.gl-live):not(.intro-done) .red-poster{opacity:0}
+  .js .h1 .ln{animation:headline-in .56s var(--ease) calc(var(--i) * 85ms) backwards;transform-origin:0 65%}
+  .js .hero-poster{animation:props-in .78s var(--ease) .1s backwards;transform-origin:55% 60%}
+  @keyframes headline-in{
+    0%{opacity:.2;transform:translateY(.16em) scaleX(.92)}
+    68%{opacity:1;transform:translateY(-.014em) scaleX(1.008)}
+    100%{opacity:1;transform:none}
+  }
+  @keyframes props-in{
+    from{opacity:0;transform:translateY(22px) rotate(4deg)}
+    72%{opacity:1;transform:translateY(-3px) rotate(-.6deg)}
+    to{opacity:1;transform:none}
+  }
+}
 @media (max-width:760px){
   .hero-poster{left:1.23%;top:-1.671%;width:105.263%;height:106.957%;object-position:46.332% 48.31%}
   .red-poster{left:-0.28em;top:1.114em;width:6.818em}
 }
-.has-3d .band{display:none}
 .hero-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center}
 .lede{font-size:20px;line-height:1.45;max-width:32em}
 .lede b{font-weight:650}
@@ -124,13 +136,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 }
 .hero-hint{position:absolute;right:var(--pad);top:24px;z-index:3;font-size:14px;color:var(--ink-2)}
 
-/* Keep the headline aligned with the band from the first frame. */
-.h1 .ln{transform-origin:0 60%}
-/* the headline is set at full width from the first frame (no load animation) */
-.h1 .ch{font-stretch:var(--st,125%)}
-@keyframes stretch{0%{font-stretch:62%;opacity:0}25%{opacity:1}100%{font-stretch:var(--st,125%);opacity:1}}
-.js .band{opacity:1}
-
 /* Shop */
 .shop{position:relative;padding:0 0 112px;background:var(--white)}
 .shop-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:64px;align-items:start}
@@ -147,6 +152,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .flat-set i:nth-child(odd){margin-left:6%}
 .stack-tag{position:absolute;left:20px;top:16px;z-index:2;font-stretch:125%;font-weight:760;font-size:15px;background:var(--ink);color:var(--yellow);border-radius:6px;padding:4px 10px;transform:scale(0);transition:transform .5s var(--spring)}
 .stage[data-sets="2"] .stack-tag{transform:scale(1)}
+.gl-live #bandsPanel{touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
+.gl-live #bandsPanel:active{cursor:grabbing}
+.orbit{display:none}
+.gl-live .orbit{display:flex;align-items:center;gap:3px;position:absolute;bottom:12px;right:14px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:2px;box-shadow:0 2px 6px #352a1310}
+.orbit button{width:42px;height:40px;border:none;border-radius:22px;background:transparent;display:grid;place-items:center;transition:background .18s}
+.orbit svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.orbit button:is(:hover,:focus-visible){background:var(--yellow)}
 .stage-cap{position:absolute;left:20px;bottom:16px;font-size:14px;color:var(--muted)}
 .photo-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:15px;color:var(--ink-2);background:repeating-linear-gradient(-45deg,transparent 0 16px,rgba(30,27,22,.04) 16px 32px),var(--stone);border:2px dashed var(--line-2);border-radius:16px;padding:24px}
 .photo-slot svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.5}
@@ -548,7 +560,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .cart-word{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .hero-body{padding-top:20px;padding-bottom:96px}
   .h1{--st:112.5%;font-size:11.6vw;margin-bottom:28px;line-height:.98}
-  .band-front{display:none}
+  .band{top:1.095em}
   .lede{font-size:17px}
   .hero-buy{justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .hero-buy .btn{padding-inline:clamp(12px,4vw,24px)}
@@ -564,7 +576,10 @@ button{font:inherit;color:inherit;cursor:pointer}
   .shop-head{padding-top:0}
   .shop-head h2{font-size:30px}
   .stage{aspect-ratio:4/3}
-  .has-3d #bandsPanel .stage-cap{display:none}
+  .has-3d #bandsPanel .stage-cap{font-size:12px;left:12px;bottom:16px}
+  .gl-live .orbit{right:7px;bottom:6px;gap:0}
+  .gl-live .orbit button{height:36px;width:40px}
+  .has-3d .stack-tag{top:8px;left:8px;bottom:auto;right:auto;font-size:12px;padding:3px 7px}
   .hero-stage .swipe-hint{bottom:-8px}
   .stack-tag{left:auto;right:12px;top:auto;bottom:12px}
   .gallery{margin-top:0;margin-bottom:20px}
@@ -608,10 +623,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hero-hint{display:none}
-  .js .h1 .ch{font-stretch:var(--st,125%);opacity:1;animation:none!important}
   .kit input:checked + .kit-body{animation:none}
   .swipe-hint{display:none}
-  .js .band{opacity:1}
   .cart-btn.bump,.cart-btn.bump [data-cart-count],.pop,.cart-line.is-new{animation:none}
   *{transition-duration:0s!important;transition-delay:0s!important}
 }
@@ -658,7 +671,6 @@ button{font:inherit;color:inherit;cursor:pointer}
         </linearGradient></defs>
         <path id="bandPath" fill="url(#bandGrad)" fill-rule="evenodd"/>
       </svg></span>
-      <span class="band band-front" aria-hidden="true"><svg id="bandSvg2" height="100"><path id="bandPath2" fill="url(#bandGrad)" fill-rule="evenodd"/></svg></span>
       <picture aria-hidden="true"><source media="(max-width: 760px)" srcset="hero-red-m.webp"><img class="red-poster" src="hero-red-d.webp" alt="" fetchpriority="high"></picture>
     </h1>
     <div class="hero-stage" id="heroStage" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="hero-props-m.webp"><img class="hero-poster" src="hero-props-d.webp" alt="" fetchpriority="high"></picture><p class="swipe-hint only-3d" id="swipeHint">Swipe the red band</p></div>
@@ -691,7 +703,12 @@ button{font:inherit;color:inherit;cursor:pointer}
             <div class="flat-set s2"><i style="--c:#1d1d20"></i><i style="--c:#e3241c"></i><i style="--c:#f6d01f"></i><i style="--c:#1f3fb4"></i><i style="--c:#3bbf3a"></i></div>
           </div>
           <span class="stack-tag" aria-hidden="true">2 sets</span>
-          <p class="stage-cap"><span class="only-3d" id="stageCap3d">Drag to spin the kit. Photos in the thumbnails.</span><span class="fallback-cap"> Illustration of the bands.</span></p>
+          <div class="orbit" role="group" aria-label="Rotate the 3D kit">
+            <button type="button" data-turn="-1" aria-label="Rotate kit left"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" data-turn="0" aria-label="Reset kit view"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+            <button type="button" data-turn="1" aria-label="Rotate kit right"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <p class="stage-cap"><span class="only-3d" id="stageCap3d">Drag to rotate</span><span class="fallback-cap"> Illustration of the bands.</span></p>
         </div>
       </div>
       <div class="thumbs" id="thumbs" role="group" aria-label="Product images"></div>
@@ -1036,14 +1053,6 @@ var CATALOG = {
   document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = BRAND; });
   document.title = BRAND + " | 30-Day Home Band Challenge kits";
 
-  /* Headline letters: split into spans, set at full width from the first frame (no load animation) */
-  var heroLines = Array.prototype.slice.call(document.querySelectorAll(".h1 .ln"));
-  var lastChar = null;
-  heroLines.forEach(function (ln) {
-    var t = ln.textContent; ln.textContent = "";
-    for (var k = 0; k < t.length; k++) { var c = document.createElement("span"); c.className = "ch"; c.style.setProperty("--k", k); c.textContent = t[k]; ln.appendChild(c); lastChar = c; }
-  });
-  HL.lettersDone = true;
   document.querySelectorAll("img[data-img]").forEach(function (im) { var k = im.getAttribute("data-img"); if (IMG[k]) im.src = IMG[k]; });
 
   function money(n) { return "$" + n.toFixed(2); }
@@ -1351,15 +1360,15 @@ var CATALOG = {
         img: kitImage(kit, rope), components: componentsFor(kit, rope)
       };
       document.getElementById("cartStatus").textContent = "Added " + qty + " x " + kit.label + " to your cart";
+      // The cart must work even when a frame is delayed or WebGL is unavailable.
+      morph(function () { renderCart(addLine(line)); });
+      setCount(cartCount());
       var land = function () {
-        var k;
-        morph(function () { k = addLine(line); renderCart(k); });
-        setCount(cartCount());
         bump();
-        setTimeout(showCart, reduced() ? 0 : 280);
+        setTimeout(showCart, reduced() ? 0 : 180);
       };
       if (reduced()) land();
-      else if (HL.has3d && HL.fly3d) HL.fly3d(b, cartLink, land);
+      else if (HL.has3d && HL.fly3d && document.documentElement.classList.contains('gl-live')) HL.fly3d(b, cartLink, land);
       else fly2D(b, land);
     });
   });
@@ -1428,22 +1437,38 @@ var CATALOG = {
   }
   HL.progress = progress; HL.playOnce = playOnce;
 
-  /* Fallback hero band (SVG), used when WebGL is not available */
-  var svgs = [document.getElementById("bandSvg"), document.getElementById("bandSvg2")];
-  var paths = [document.getElementById("bandPath"), document.getElementById("bandPath2")];
-  var h1 = document.getElementById("heroTitle"), hero = document.getElementById("hero");
-  var intro = 0;
-  function drawBand() {
-    if (HL.has3d) return;
-    var fs = parseFloat(getComputedStyle(h1).fontSize), H = fs * 0.82, full = h1.getBoundingClientRect().width;
-    var scroll = 0; /* the hero band no longer follows the scroll */
-    var base = H * 2.2, W = base + (full * 0.98 - base) * intro + window.innerWidth * 0.5 * scroll;
-    var d = stretchPath(W, H, H * (0.24 - 0.06 * scroll - 0.03 * intro));
-    svgs.forEach(function (svg, i) {
-      svg.setAttribute("width", W.toFixed(1)); svg.setAttribute("height", H.toFixed(1));
-      svg.setAttribute("viewBox", "0 0 " + W.toFixed(1) + " " + H.toFixed(1)); paths[i].setAttribute("d", d);
-    });
+  // Share one clock between the lightweight opening and the WebGL loop.
+  // Never replay the entrance when shader compilation finishes late.
+  var heroTitle = document.getElementById("heroTitle");
+  var bandSvg = document.getElementById("bandSvg"), bandPath = document.getElementById("bandPath");
+  var opened = performance.now(), bandFrame = 0;
+  HL.stretch = function (now) {
+    if (reduced() || window.scrollY > 50) return 1;
+    var t = Math.min(1, Math.max(0, (now - opened - 100) / 850));
+    // Damped extension with one small overshoot, then a soft landing.
+    return 1 - (1 - t) ** 4 * Math.cos(t * 6.5);
+  };
+  function drawBand(now) {
+    bandFrame = 0;
+    if (document.documentElement.classList.contains("gl-live") || reduced()) return;
+    var fs = parseFloat(getComputedStyle(heroTitle).fontSize);
+    var full = fs * (innerWidth <= 760 ? 6.73 : 7.31);
+    var stretch = HL.stretch(now), H = fs * (1.14 - .12 * stretch);
+    var W = 1.9 * fs + (full - 1.9 * fs) * stretch;
+    bandSvg.setAttribute("width", W);
+    bandSvg.setAttribute("height", H);
+    bandSvg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    bandPath.setAttribute("d", stretchPath(W, H, fs * (.225 - .065 * stretch)));
+    if (now - opened < 950) bandFrame = requestAnimationFrame(drawBand);
+    else if (!document.documentElement.classList.contains("gl-live")) {
+      // Keep the rendered poster in browsers without WebGL.
+      document.documentElement.classList.add("intro-done");
+    }
   }
+  function queueBand() { if (!bandFrame) bandFrame = requestAnimationFrame(drawBand); }
+  queueBand();
+  window.addEventListener("resize", queueBand);
+  reducedMQ.addEventListener("change", queueBand);
 
   /* Fallback ladder (SVG) for In the box */
   var rungs = Array.prototype.map.call(document.querySelectorAll(".rung"), function (li) {
@@ -1565,19 +1590,12 @@ var CATALOG = {
   /* ---------- Scroll loop ---------- */
   var head = document.getElementById("siteHead");
   var ticking = false;
-  function onFrame() { ticking = false; drawBand(); ladderFrame(); howFrame(); dividerFrame(); head.classList.toggle("is-stuck", window.scrollY > 8); }
+  function onFrame() { ticking = false; ladderFrame(); howFrame(); dividerFrame(); head.classList.toggle("is-stuck", window.scrollY > 8); }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } }, { passive: true });
   window.addEventListener("resize", onFrame);
   HL.refresh = onFrame;
 
-  /* ---------- Load moment ---------- */
-  function start() {
-    document.documentElement.classList.add("is-loaded");
-    HL.emit("loaded");
-    intro = 1; HL.lettersDone = true; drawBand();
-  }
   HL.fontsReady = (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve());
-  HL.fontsReady.then(function () { requestAnimationFrame(start); });
 
   renderBuy(false);
   renderContents(false);
@@ -1639,14 +1657,14 @@ function start() {
   scene.environmentIntensity = LITE ? 0.68 : 0.62;
   pmrem.dispose();
   const LDIR = new THREE.Vector3(-0.3, 0.5, 1.6).normalize();
-  const key = new THREE.DirectionalLight(0xffffff, 1.05);
+  const key = new THREE.DirectionalLight(0xfffaf5, 1.19);
   key.castShadow = !LITE;
   key.shadow.mapSize.setScalar(isMobile() ? 1024 : 2048);
   key.shadow.radius = isMobile() ? 4 : 6;
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   scene.add(key, key.target);
-  const rim = new THREE.DirectionalLight(0xfff4e0, 0.45); rim.position.set(4, 3, -4); if (!LITE) scene.add(rim);
+  const rim = new THREE.DirectionalLight(0xe4eeff, .72); rim.position.set(4, 3, -3); scene.add(rim);
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 1000);
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ color: 0x3a2f1f, opacity: 0.16, depthWrite: false }));
   catcher.receiveShadow = true; catcher.renderOrder = 1;
@@ -1672,7 +1690,11 @@ function start() {
     const g = c.getContext('2d');
     g.fillStyle = b.color; g.fillRect(0, 0, W, H);
     const lg = g.createLinearGradient(0, 0, 0, H);
-    lg.addColorStop(0, 'rgba(255,255,255,0.05)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.05)');
+    lg.addColorStop(0, 'rgba(255,255,255,.21)');
+    lg.addColorStop(.045, 'rgba(255,255,255,.055)');
+    lg.addColorStop(.48, 'rgba(255,255,255,0)');
+    lg.addColorStop(.95, 'rgba(0,0,0,.045)');
+    lg.addColorStop(1, 'rgba(0,0,0,.17)');
     g.fillStyle = lg; g.fillRect(0, 0, W, H);
     if (!plain) {
       const cx = PRINT_U * W, dotR = H * 0.046, step = H * 0.125;
@@ -1699,9 +1721,9 @@ function start() {
   function bandMaterial(b, plain) {
     const dark = b.key === 'black';
     return phys({
-      map: bandTexture(dark ? Object.assign({}, b, { color: '#0c0c0e' }) : b, plain), roughness: dark ? 0.44 : 0.42, metalness: 0,
+      map: bandTexture(dark ? Object.assign({}, b, { color: '#0c0c0e' }) : b, plain), roughness: dark ? 0.5 : 0.56, metalness: 0,
       sheen: dark ? 0.18 : 0.55, sheenRoughness: 0.5, sheenColor: new THREE.Color(dark ? 0x4a4a52 : 0x5e5e5e),
-      clearcoat: dark ? 0.22 : 0.32, clearcoatRoughness: 0.34, envMapIntensity: dark ? 0.62 : 1.25
+      clearcoat: dark ? .18 : .2, clearcoatRoughness: .48, envMapIntensity: dark ? .62 : .9
     });
   }
   const bandMats = BANDS.map(b => bandMaterial(b));
@@ -1709,7 +1731,7 @@ function start() {
   /* the hero band gets a glossier finish so it reads as a real rubber loop */
   if (LITE) plainRed.roughness = 0.28;
   else { plainRed.roughness = 0.34; plainRed.clearcoat = 0.6; plainRed.clearcoatRoughness = 0.22; }
-  plainRed.envMapIntensity = 1.4;
+  plainRed.envMapIntensity = 1.18;
   const black = phys({ color: 0x1a1a1c, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4 });
   const redRubber = phys({ color: 0xd5311f, roughness: 0.62, sheen: 0.3, sheenColor: new THREE.Color(0x553333) });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8dade, metalness: 1, roughness: 0.28 });
@@ -1976,7 +1998,7 @@ function start() {
   const actors = [];
   function makeActor(id, kind, obj, opts = {}) {
     const holder = new THREE.Group(); holder.add(obj); scene.add(holder);
-    const a = Object.assign({ id, kind, obj, holder, set: 1, enter: new Spring(0, 90, 11), pres: new Spring(0, 140, 13), hold: new Spring(1, 150, 15),
+    const a = Object.assign({ id, kind, obj, holder, set: 1, pres: new Spring(0, 140, 13), hold: new Spring(1, 150, 15),
       kx: new Spring(0, 110, 15), ky: new Spring(0, 110, 15), ks: new Spring(0.05, 110, 15), kr: new Spring(0, 110, 15), flight: null, pose: null }, opts);
     actors.push(a); return a;
   }
@@ -2046,7 +2068,7 @@ function start() {
     const ext = len / 2 + r + soft, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     if (Math.abs(mx) - ext > viewW * k || Math.abs(my) - ext > viewH * k) { m.visible = false; return; }
     b.u.uHalf.value.set(len / 2 + r, r); b.u.uInner.value.set(0, 0); b.u.uSoft.value = soft;
-    b.u.uOp.value = 0.16 * Math.min(1, Math.max(0.4, 1.1 * r / soft));
+    b.u.uOp.value = catcher.material.opacity * Math.min(1, Math.max(0.4, 1.1 * r / soft));
     m.matrix.set(c, -sn, 0, mx, sn, c, 0, my, 0, 0, 1, zc + 0.002, 0, 0, 0, 1);
     m.matrixWorld.copy(m.matrix); m.visible = true;
   }
@@ -2085,7 +2107,7 @@ function start() {
       const sx = _c.x - Lx * dz, sy = _c.y - Ly * dz, ext = A + soft, k = (camera.position.z - zc) / camera.position.z;
       if (Math.abs(sx) - ext > viewW * k || Math.abs(sy) - ext > viewH * k) { m.visible = false; continue; }
       b.u.uHalf.value.set(A, B); b.u.uInner.value.set(iA, iB); b.u.uSoft.value = soft;
-      b.u.uOp.value = 0.16 * Math.min(1, Math.max(0.4, 1.1 * (iB > 0 ? B - iB : B) / soft));
+      b.u.uOp.value = catcher.material.opacity * Math.min(1, Math.max(0.4, 1.1 * (iB > 0 ? B - iB : B) / soft));
       m.matrix.set(c, -sn, 0, sx, sn, c, 0, sy, 0, 0, 1, zc + 0.002, 0, 0, 0, 1);
       m.matrixWorld.copy(m.matrix);
       m.visible = true;
@@ -2140,21 +2162,22 @@ function start() {
     pointer.x.target = (e.clientX / innerWidth) * 2 - 1; pointer.y.target = (e.clientY / innerHeight) * 2 - 1; request();
   }, { passive: true });
 
-  /* red band springs: intro stretch, hover lean, drag pull */
-  const sStretch = new Spring(0, 90, 11), sPullF = new Spring(0, 160, 9), sPullB = new Spring(0, 160, 9), sDrag = new Spring(0, 120, 10);
+  /* Interactive red band */
+  const sPullF = new Spring(0, 235, 13), sPullB = new Spring(0, 235, 13), sDrag = new Spring(0, 190, 15);
+  let stretch = 1;
   let pullX = 0, dragging = false, dragFront = true, touchStart = null, lastRed = { cxPx: 0, aPx: 1, cy: 0, fs: 100 };
   function local(e) { const r = heroEl.getBoundingClientRect(); return { lx: (e.clientX - lastRed.cxPx) / Math.max(1, lastRed.aPx), dy: e.clientY - lastRed.cy, fs: lastRed.fs, r }; }
   heroEl.addEventListener('pointermove', (e) => {
-    if (reduced() || sStretch.x < 0.9) return;
+    if (reduced() || !glLive || stretch < 0.9 || !e.isPrimary || e.target.closest('a,button')) return;
     const L = local(e);
     if (e.pointerType === 'touch') {
       if (!touchStart) return;
       const dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
-      if (Math.abs(dx) > Math.abs(dy)) { sDrag.target = Math.min(1.6, Math.abs(dx) / L.fs * 0.9); sPullF.target = Math.min(1, Math.abs(dy) / L.fs + 0.2); pullX = Math.max(-0.9, Math.min(0.9, L.lx)); request(); }
+      if (Math.abs(dx) > Math.abs(dy)) { sDrag.target = Math.min(1.6, Math.abs(dx) / L.fs * 0.9); sPullF.target = Math.min(1, Math.abs(dy) / L.fs + 0.2); pullX = Math.max(-0.78, Math.min(0.78, L.lx)); request(); }
       return;
     }
     if (Math.abs(L.lx) > 1.05 && !dragging) { sPullF.target = sPullB.target = 0; request(); return; }
-    pullX = Math.max(-0.92, Math.min(0.92, L.lx));
+    pullX = Math.max(-0.78, Math.min(0.78, L.lx));
     if (dragging) {
       const amt = Math.min(1.6, Math.abs(L.dy) / L.fs * 1.4);
       if (dragFront) { sPullF.target = amt; sPullB.target = 0; } else { sPullB.target = amt; sPullF.target = 0; }
@@ -2166,15 +2189,21 @@ function start() {
     request();
   });
   heroEl.addEventListener('pointerdown', (e) => {
-    if (reduced() || sStretch.x < 0.9) return;
+    if (reduced() || !glLive || stretch < 0.9 || !e.isPrimary || e.target.closest('a,button')) return;
+    if (e.button !== 0) return;
     const L = local(e);
     if (Math.abs(L.lx) > 1.1 || Math.abs(L.dy) > 1.3 * L.fs) return;
-    if (e.pointerType === 'touch') { touchStart = { x: e.clientX, y: e.clientY }; return; }
+    if (e.pointerType === 'touch') {
+      touchStart = { x: e.clientX, y: e.clientY };
+      heroEl.setPointerCapture(e.pointerId);
+      return;
+    }
     dragging = true; dragFront = L.dy > 0; heroEl.setPointerCapture(e.pointerId); e.preventDefault();
   });
   const release = () => { if (touchStart) { sPullF.v += 4; touchStart = null; } dragging = false; sPullF.target = sPullB.target = 0; sDrag.target = 0; request(); };
   heroEl.addEventListener('pointerup', release); heroEl.addEventListener('pointercancel', release);
   heroEl.addEventListener('lostpointercapture', release);
+  window.addEventListener('blur', release);
   heroEl.addEventListener('pointerleave', () => { if (!dragging) { sPullF.target = sPullB.target = 0; request(); } });
 
   /* ================= kit flat-lay layouts (model units, v grows downward) ================= */
@@ -2208,7 +2237,60 @@ function start() {
   HL.on('panel', (k) => { kitVisible.target = k === '3d' ? 1 : 0; if (reduced()) kitVisible.snap(); request(); });
 
   /* ================= poses ================= */
-  const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
+  // Rotate positions and orientations about a common pivot, keeping the
+  // chosen kit together. Let vertical gestures continue scrolling the page.
+  const panel = document.getElementById('bandsPanel');
+  const yaw = new Spring(0, 245, 27), pitch = new Spring(0, 245, 27);
+  let orbit = null;
+  function turn(horizontal, vertical) {
+    yaw.target = horizontal;
+    pitch.target = Math.max(-.55, Math.min(.55, vertical));
+    if (reduced()) { yaw.snap(); pitch.snap(); }
+    request();
+  }
+  function home() {
+    orbit = null;
+    // Return by the shortest arc, including after several full turns.
+    turn(Math.round(yaw.x / (2 * Math.PI)) * 2 * Math.PI, 0);
+  }
+  panel.addEventListener('pointerdown', e => {
+    if (!glLive || !e.isPrimary || e.button !== 0 || e.target.closest('button')) return;
+    panel.setPointerCapture(e.pointerId);
+    orbit = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: yaw.x, pitch: pitch.x, width: panel.clientWidth };
+  });
+  panel.addEventListener('pointermove', e => {
+    if (!orbit || orbit.id !== e.pointerId) return;
+    const dx = (e.clientX - orbit.x) / orbit.width;
+    const dy = (e.clientY - orbit.y) / orbit.width;
+    turn(orbit.yaw + dx * Math.PI * 1.65, orbit.pitch + dy * 2);
+  });
+  function drop(e) {
+    if (!orbit || orbit.id !== e.pointerId) return;
+    orbit = null;
+    // Avoid leaving a flat lay edge-on, where the bands almost disappear.
+    if (!reduced() && Math.abs(Math.cos(yaw.target)) < .32) {
+      turn(yaw.target + (Math.sin(2 * yaw.target) > 0 ? -.34 : .34), pitch.target);
+    }
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(type => panel.addEventListener(type, drop));
+  panel.querySelectorAll('[data-turn]').forEach(button => {
+    button.addEventListener('click', () => {
+      const dir = Number(button.dataset.turn);
+      if (dir) turn(yaw.target + dir * Math.PI / 3, pitch.target);
+      else home();
+    });
+  });
+  panel.addEventListener('keydown', e => {
+    if (e.key === 'Home') home();
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') turn(yaw.target + (e.key === 'ArrowRight' ? 1 : -1) * Math.PI / 6, pitch.target);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') turn(yaw.target, pitch.target + (e.key === 'ArrowUp' ? -.15 : .15));
+    else return;
+    e.preventDefault();
+  });
+  HL.on('kit', home);
+  HL.on('panel', key => { if (key !== '3d') home(); });
+  const kitRotation = new THREE.Quaternion(), offset = new THREE.Vector3();
+  const axisZ = new THREE.Vector3(0, 0, 1);
   const pose = (x, y, z, s, q, p, shape) => ({ x, y, z, s, q, p, shape });
   function blend(A, B, t) {
     if (t <= 0) return A; if (t >= 1) return B;
@@ -2221,7 +2303,7 @@ function start() {
   const FLAT_SHAPE = { a: REST.a, r: REST.r, rMid: REST.rMid, w: 1, waist: 0 };
   let time = 0;
   /* idle drift eases in from zero, so the first frame equals the static poster */
-  const idleAmp = () => { if (reduced()) return 0; const k = Math.min(1, time / 2.2); return k * k * (3 - 2 * k); };
+  const idleAmp = () => reduced() ? 0 : smooth(time / 1.3) * (1 - smooth((time - 4) / 2));
   // Reuse the same 3D models. Restore the previous section on the way back,
   // with separate enter/exit thresholds so a small scroll cannot restart a flight.
   function transfer(seconds) {
@@ -2244,13 +2326,13 @@ function start() {
   function heroPose(a, R) {
     if (a.isRed) {
       const fs = parseFloat(getComputedStyle(h1).fontSize), r2 = l2.getBoundingClientRect();
-      const s = Math.max(0, sStretch.x), scroll = 0;
+      const s = stretch;
       /* hug the words of the line, not the full column */
       redRange.selectNodeContents(l2);
       const tw = redRange.getBoundingClientRect().width || R.h1.width * 0.9;
       const base = fs * 1.9, full = Math.min(R.h1.width * 0.98, tw + 0.5 * fs);
-      const total = base + (full - base) * s + innerWidth * 0.35 * scroll + sDrag.x * fs;
-      const wPx = 0.22 * fs * (1 - 0.1 * s - 0.25 * scroll);
+      const total = base + (full - base) * s + sDrag.x * fs;
+      const wPx = 0.22 * fs * (1 - 0.1 * s - 0.085 * sDrag.x);
       const theta = 0.8 + pointer.y.x * 0.06, sn = Math.sin(theta), cs = Math.cos(theta);
       const lh = l2.offsetHeight / fs, baseY = r2.top + ((lh - 1.088) / 2 + 0.878) * fs;
       const tf = baseY + 0.2 * fs + 0.5 * wPx * cs, tb = baseY - 0.6 * fs;
@@ -2263,9 +2345,11 @@ function start() {
       }
       const aPx = Math.max(fs * 0.25, total / 2 - rPx), cxPx = r2.left - 0.25 * fs + total / 2;
       lastRed = { cxPx, aPx, cy, fs };
-      const span = Math.max(fs * 1.6, aPx * 0.55) / wPx;
+      // Taper the displacement near a fold, where both faces join.
+      const span = Math.min(Math.max(fs * 1.35, aPx * .55), aPx * (1 - Math.abs(pullX))) / wPx;
+      const amplitude = spring => Math.max(-.19, spring.x) * Math.min(fs / wPx, span * .9);
       const shape = { a: aPx / wPx, r: rPx / wPx, rMid: rPx / wPx, w: 1, waist: 0,
-        pullF: { amp: Math.max(0, sPullF.x) * fs / wPx, x: pullX * aPx / wPx, span }, pullB: { amp: Math.max(0, sPullB.x) * fs / wPx, x: pullX * aPx / wPx, span } };
+        pullF: { amp: amplitude(sPullF), x: pullX * aPx / wPx, span }, pullB: { amp: amplitude(sPullB), x: pullX * aPx / wPx, span } };
       const q = qE(theta, pointer.x.x * 0.12, 0);
       return pose(cxPx, cy, 0, wPx, q, 1, shape);
     }
@@ -2279,17 +2363,24 @@ function start() {
     const ph = a.order * 1.7 + (a.id.length * 0.9), amp = idleAmp();
     const dx = amp * (Math.sin(time * 0.55 + ph) * 7) + pointer.x.x * d[2] * 0.12;
     const dy = amp * (Math.cos(time * 0.47 + ph * 1.3) * 9) + pointer.y.x * d[2] * 0.08;
-    const enter = a.enter.x;
+
     const q = qE(d[4][0] + amp * Math.sin(time * 0.3 + ph) * 0.08 + pointer.y.x * 0.25, d[4][1] + amp * Math.cos(time * 0.27 + ph) * 0.1 + pointer.x.x * 0.35, d[4][2]);
-    return pose(hs.left + d[0] * hs.width + dx, hs.top + d[1] * H + dy - (1 - enter) * 160, d[2], s, q, enter, a.kind === 'band' ? FLOAT_SHAPE : null);
+    return pose(hs.left + d[0] * hs.width + dx, hs.top + d[1] * H + dy, d[2], s, q, 1, a.kind === 'band' ? FLOAT_SHAPE : null);
   }
   function kitPose(a, R) {
-    const st = R.stage, fit = Math.min(st.width * 0.84 / (a.kbw || 10), st.height * 0.82 / (a.kbh || 7));
-    const s = fit;
-    const q = tmpQ.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -a.kr.x).clone();
+    const st = R.stage, height = st.height - 46;
+    const fit = Math.min(st.width * .84 / (a.kbw || 10), height * .84 / (a.kbh || 7));
+    const s = fit * (1 - .11 * Math.abs(Math.sin(yaw.x)) - .13 * Math.abs(Math.sin(pitch.x)));
+    const q = new THREE.Quaternion().setFromAxisAngle(axisZ, -a.kr.x).premultiply(kitRotation);
     const p = clamp01(a.pres.x) * kitVisible.x;
     const z = a.kind === 'band' ? 4 : a.id.startsWith('bag') ? 10 : 18;
-    return pose(st.left + st.width / 2 + a.kx.x * s, st.top + st.height / 2 + a.ky.x * s, z, s * Math.max(0, a.pres.x > 1 ? a.pres.x : 1), q, p, a.kind === 'band' ? FLAT_SHAPE : null);
+    offset.set(a.kx.x * s, -a.ky.x * s, z).applyQuaternion(kitRotation);
+    const x = st.left + st.width / 2, y = st.top + height / 2 + 5;
+    // Correct for the off-centre perspective camera as the user scrolls.
+    const depth = offset.z * PX / camera.position.z;
+    return pose(x + offset.x - (x - innerWidth / 2) * depth,
+      y - offset.y - (y - innerHeight / 2) * depth, offset.z,
+      s * Math.max(1, a.pres.x), q, p, a.kind === 'band' ? FLAT_SHAPE : null);
   }
   const qUp = qE(-0.1, -0.3, Math.PI / 2);
   function boxPose(a, R, pBox) {
@@ -2329,8 +2420,8 @@ function start() {
     const t0 = performance.now();
     // Use elapsed time for travel, but cap the physics step on slow devices.
     const elapsed = last ? (now - last) / 1000 : 1 / 60;
-    const dt = Math.min(0.05, elapsed);
-    time += dt;
+    const dt = Math.min(0.12, elapsed);
+    time += elapsed;
     const vw = innerWidth, vh = innerHeight, R = rects();
     const ck = vw + 'x' + vh;
     if (ck !== camKey) {
@@ -2355,21 +2446,25 @@ function start() {
 
     /* springs */
     let busy = false;
-    const sp = [sStretch, sPullF, sPullB, sDrag, pointer.x, pointer.y, kitVisible];
-    for (const a of actors) sp.push(a.enter, a.pres, a.hold, a.kx, a.ky, a.kr);
+    stretch = HL.stretch(now);
+    const sp = [sPullF, sPullB, sDrag, pointer.x, pointer.y, kitVisible, yaw, pitch];
+    for (const a of actors) sp.push(a.pres, a.hold, a.kx, a.ky, a.kr);
     const n = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / n;
     for (let s = 0; s < n; s++) for (const x of sp) x.step(h);
     for (const x of sp) { if (x.busy) busy = true; else x.snap(); }
 
     /* text mask follows the headline */
     const heroOn = R.hero.bottom > 0 && tKit < 1;
-    mask.visible = heroOn && HL.lettersDone;
+    mask.visible = heroOn;
     if (mask.visible) {
       drawMask(R.h1);
       mask.scale.set(R.h1.width * PX, R.h1.height * PX, 1);
       mask.position.set((R.h1.left + R.h1.width / 2 - vw / 2) * PX, -(R.h1.top + R.h1.height / 2 - vh / 2) * PX, 0);
     }
-    catcher.position.z = lerp(-110, -6, tKit) * PX;
+    kitRotation.copy(qE(pitch.x, yaw.x, 0));
+    const lift = Math.abs(Math.sin(yaw.x)) + Math.abs(Math.sin(pitch.x));
+    catcher.position.z = lerp(-110, -6 - lift * R.stage.width * .39 * (1 - tBox), tKit) * PX;
+    catcher.material.opacity = .16 / (1 + lift * (1 - tBox) * 2);
     const ph = (1 - smooth((tKit - 0.55) / 0.4)).toFixed(3);
     if (ph !== lastPh) { lastPh = ph; els.stage.style.setProperty('--ph', ph); }
 
@@ -2385,7 +2480,7 @@ function start() {
         P = pose(0, 0, 0, 1, Q_ID, 0, null);
       } else {
         const K = kitPose(a, R);
-        const Hh = heroPose(a, R) || Object.assign({}, K, { p: 0 });
+        const Hh = tKit < 1 ? heroPose(a, R) || Object.assign({}, K, { p: 0 }) : K;
         P = blend(Hh, K, tKit);
         if (a.set === 1 && a.kind === 'band') { const B = boxPose(a, R, pBox); B.p = 1; P = blend(P, B, tBox); }
         if (a.isRed) P = blend(P, howPose(R), tHow);
@@ -2403,7 +2498,10 @@ function start() {
         }
         busy = true;
       }
-      if (a.restock && time >= a.restock) { a.restock = 0; a.hold.target = 1; busy = true; }
+      if (a.restock) {
+        busy = true;
+        if (time >= a.restock) { a.restock = 0; a.hold.target = 1; }
+      }
       a.pose = P;
       const pr = P.p * a.hold.x;
       const sc = P.s * Math.max(0, pr) * PX;
@@ -2414,11 +2512,11 @@ function start() {
       a.holder.scale.setScalar(sc);
       if (a.strip && P.shape) a.strip.update(P.shape);
       if (a.isRed) a.mesh.material = P.shape && P.shape.a > 3.2 ? plainRed : bandMats[1];
-      if (a === rope) updateRope(a, tKit, P);
+      if (a === rope && (tKit < 1 || !a.coiled)) { updateRope(a, tKit); a.coiled = tKit === 1; }
     }
     if (flights && !actors.some(a => a.flight)) { const d = flights.done; flights = null; canvas.classList.remove('top'); d(); }
 
-    const heroMoving = heroOn && !reduced();
+    const heroMoving = heroOn && !reduced() && time < 6;
     if (LITE) updateBlobs();
     /* nothing of the 3D scene on screen: the canvas is already clear, so skip the draw */
     const anyVis = mask.visible || actors.some(a => a.holder.visible);
@@ -2429,7 +2527,7 @@ function start() {
     if (busy || heroMoving || playing) { last = now; request(); } else last = 0;
   }
 
-  function updateRope(a, tKit, P) {
+  function updateRope(a, tKit) {
     const u = a.obj.userData;
     /* hero: handles apart, rope hangs and swings; flat-lay: coiled between the handles */
     const ia = idleAmp(), sw = ia * Math.sin(time * 1.6) * 0.9, sw2 = ia * Math.cos(time * 1.6) * 0.6;
@@ -2457,7 +2555,6 @@ function start() {
     bag1 = makeActor('bag1', 'bag', b1, { order: 5 });
     bag2 = makeActor('bag2', 'bag', b2, { order: 8, set: 2 });
     setRopeStyle(r, (HL.state && HL.state.rope) || 'blue');
-    [grip, rope, bag1].forEach(a => { a.enter.target = 1; a.enter.snap(); });
     applyLayout(true);
     window.HL3D.tris.grip = g.userData.tris; window.HL3D.tris.rope = r.userData.tris; window.HL3D.tris.bag = b1.userData.tris;
     request();
@@ -2467,7 +2564,7 @@ function start() {
   window.addEventListener('scroll', request, { passive: true });
   window.addEventListener('resize', () => { renderer.setPixelRatio(dprCap()); renderer.setSize(innerWidth, innerHeight, false); camKey = ''; maskKey = ''; request(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) request(); });
-  HL.on('letters', request);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', request);
 
   /* add to cart: the kit in the flat-lay flies into the header cart and is restocked */
   HL.fly3d = (btn, target, done) => {
@@ -2490,12 +2587,6 @@ function start() {
   };
   proxy.hold.x = 0; proxy.hold.target = 0;
 
-  /* hero entrance */
-  const order = ['bag1', 'black1', 'green1', 'blue1', 'yellow1'];
-  function beginIntro() {
-    /* no entrance: the hero is complete on its first frame */
-    sStretch.target = 1; sStretch.snap(); actors.forEach(a => { a.enter.target = 1; a.enter.snap(); }); request();
-  }
   window.HL3D = {
     perf: () => ({ frames: perf.frames, avgJsMs: perf.frames ? +(perf.js / perf.frames).toFixed(3) : 0, lastDrawCalls: perf.calls, lastTriangles: perf.tris }),
     reset: () => { perf.frames = 0; perf.js = 0; },
@@ -2522,8 +2613,6 @@ function start() {
       for (let k = 0; k < K; k++) addBlob(rope, rope.obj, null, { n: 2, seg: { pts: u.pts, i0: Math.round(k * (ROPE_N - 1) / K), i1: Math.round((k + 1) * (ROPE_N - 1) / K), r: u.ropeR || 0.11 } });
     }
   }
-  beginIntro();
-  actors.forEach(a => { if (a.isRed) { a.enter.x = 1; a.enter.target = 1; } });
   applyLayout(true);
   kitVisible.x = kitVisible.target = 1;
 
@@ -2531,7 +2620,6 @@ function start() {
   HL.has3d = true;
   if (HL.rebuildGallery) HL.rebuildGallery();
   HL.refresh && HL.refresh();
-  if (root.classList.contains('is-loaded')) beginIntro(); else HL.on('loaded', beginIntro);
   /* compile every shader and upload the band textures while the static poster still shows,
      so neither the first frames nor the fly to the kits stall on a compile */
   const goLive = () => { if (warm) return; warm = true; request(); };
