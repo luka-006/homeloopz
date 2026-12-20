@@ -13,7 +13,7 @@
   var statusEl=document.getElementById('ftwStatus'), hitsEl=document.getElementById('ftwHits');
   var reset=document.getElementById('ftwReset'), pull=document.getElementById('ftwPull');
   var dots=document.querySelectorAll('.ftw-score i'), picks=Array.from(document.querySelectorAll('.ftw-picks button'));
-  var goals=[[32,62],[67,90],[45,63]], hits=0, pointer=null, span=1;
+  var goals=[[25,51],[56,76],[82,96]], hits=0, pointer=null, span=1;
   function target(){return goals[hits];}
   function inside(){return !!target()&&shown>=target()[0]&&shown<=target()[1];}
   function status(text,ready){
