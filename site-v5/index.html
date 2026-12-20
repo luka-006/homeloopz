@@ -562,7 +562,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:360px){.logo-svg{height:19px}}
 </style>
 <script>document.documentElement.classList.add('js','no-3d')</script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script src="/js/pixel.js"></script>
 </head>
 <body>
 <a class="sr-only" href="#shop">Skip to product</a>
@@ -1424,6 +1424,7 @@ var CATALOG = {
     if (HL.onCart) HL.onCart();
   }
   function addLine(line) {
+    if (typeof window.fbq === "function") { try { window.fbq("track", "AddToCart", { value: line.price * line.qty, currency: "USD", content_ids: [String(line.id)], content_type: "product" }); } catch (e) {} }
     var k = lineKey(line), found = cart.filter(function (l) { return lineKey(l) === k; })[0];
     if (found) found.qty = Math.min(10, found.qty + line.qty); else cart.push(line);
     return k;
