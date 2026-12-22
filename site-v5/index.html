@@ -384,6 +384,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Sticky buy bar (mobile) */
 .buybar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:none;align-items:center;gap:12px;padding:10px 12px 10px 20px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:var(--on-dark);transition:transform .3s var(--ease)}
 .buybar.is-hidden{transform:translateY(110%)}
+/* No quick-buy bar while the customer is paying */
+body:has(#pay:not([hidden])) .buybar{display:none}
 .buybar-info{display:flex;flex-direction:column;line-height:1.2;min-width:0}
 .buybar-info b{color:var(--yellow);font-stretch:125%;font-weight:760;font-size:20px;font-variant-numeric:tabular-nums}
 .buybar-info span{font-size:13px;color:var(--on-dark-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1376,7 +1378,17 @@ var CATALOG = {
   /* Sticky mobile buy bar: hidden while the main Add to cart button is on screen */
   var bar = document.querySelector(".buybar"), buyBtn = document.getElementById("addToCart");
   if (bar && "IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { en.forEach(function (e) { bar.classList.toggle("is-hidden", e.isIntersecting); }); }, { threshold: 0.1 }).observe(buyBtn);
+    /* Also hidden next to the Check out button, so it never competes with paying. ViewContent fires once, when the kit is actually seen. */
+    var onScreen = {}, seenKit = false;
+    var barIo = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { onScreen[e.target.id] = e.isIntersecting; });
+      bar.classList.toggle("is-hidden", !!(onScreen.addToCart || onScreen.checkout));
+      if (onScreen.addToCart && !seenKit) {
+        seenKit = true;
+        if (typeof window.fbq === "function") { try { window.fbq("track", "ViewContent", { value: parseFloat(bar.querySelector("[data-price]").textContent.replace(/[^0-9.]/g, "")) || 24.99, currency: "USD", content_type: "product" }); } catch (e) {} }
+      }
+    }, { threshold: 0.1 });
+    barIo.observe(buyBtn); barIo.observe(document.getElementById("checkout"));
   }
 
   /* ---------- Mobile menu: expands in place inside the header ---------- */
