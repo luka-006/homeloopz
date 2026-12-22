@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { getStripe, json } from '../lib/stripe.js';
 import { decodeCart, normalizeCart, cjGroups } from '../lib/catalog.js';
 import { createOrder } from '../lib/cj.js';
-import { sendOrderEmail } from '../lib/email.js';
+import { sendOrderEmail, notifyOwner } from '../lib/email.js';
 import { createInvoice, getInvoice } from '../lib/solo.js';
 import { sendInvoiceEmail, sendAlert } from '../lib/invoice-email.js';
 
@@ -137,6 +137,7 @@ export async function POST(request) {
   if (!event.livemode && process.env.CJ_TEST_ORDERS !== 'true' && type === 'payment_intent.succeeded') {
     const pi = event.data.object;
     try { await sendOrderEmail(pi); } catch (e) { console.error('order email error', pi.id, e && e.message); }
+    await notifyOwner(pi, { test: true });
     console.log('test mode: no CJ order for', pi.id, JSON.stringify(planFromIntent(pi).map(o => ({ orderNumber: o.orderNumber, products: o.products }))));
     return json(200, { received: true, test: true, cj: 'skipped in test mode' });
   }
@@ -145,14 +146,16 @@ export async function POST(request) {
     if (!process.env.CJ_API_KEY) console.error('CJ_API_KEY is not set: cannot send', pi.id, 'to CJ. Stripe will retry.');
     // email first, so the buyer gets the plan even if CJ fails; never blocks fulfilment
     try { await sendOrderEmail(pi); } catch (e) { console.error('order email error', pi.id, e && e.message); }
-    let orders = null, failed = false;
+    let orders = null, failed = false, why = '';
     try {
       orders = await fulfilIntent(pi);
       console.log('cj orders', pi.id, JSON.stringify(orders));
     } catch (e) {
       failed = true;
+      why = String(e && e.message || 'unknown').slice(0, 300);
       console.error('fulfil failed', pi.id, e && e.message);
     }
+    await notifyOwner(pi, failed ? { error: why } : { orders });
     // the sale is paid either way, so the invoice doesn't wait for CJ
     const invoice = await invoiceIntent(pi);
     if (failed) return json(500, { error: 'Fulfilment failed, will retry.', invoice });
