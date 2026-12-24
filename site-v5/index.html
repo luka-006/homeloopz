@@ -636,6 +636,28 @@ body:has(#pay:not([hidden])) .buybar{display:none}
   *{transition-duration:0s!important;transition-delay:0s!important}
 }
 @media (max-width:360px){.logo-svg{height:19px}}
+
+/* Mobile first: a person using the band, then the kits, price and button. The photo gallery follows. */
+.hero-clip,.use-clip{display:none;margin:0}
+@media (max-width:760px){
+  .hero-body{padding-bottom:26px}
+  .h1{margin-bottom:20px}
+  .hero-stage,.hero-buy{display:none}
+  .hero-clip,.use-clip{display:block;position:relative}
+  .hero-clip video,.use-clip video{display:block;width:100%;height:auto;border-radius:14px;background:var(--stone);object-fit:cover}
+  .hero-clip{margin-bottom:14px}
+  .hero-clip figcaption{position:absolute;left:10px;bottom:10px;background:var(--ink);color:var(--on-dark);font-size:13px;font-weight:650;line-height:1;padding:7px 10px;border-radius:7px}
+  .use-clip{margin-top:16px}
+  .use-clip figcaption{font-size:14px;color:var(--ink-2);margin-top:8px}
+  .shop{padding-top:26px;padding-bottom:64px}
+  .shop-grid{display:flex;flex-direction:column;gap:0}
+  .shop-head .buy-lede,.cart-empty{display:none}
+  .shop-head h2{margin-bottom:14px}
+  .buy{display:contents}
+  .kits{order:1;margin-bottom:14px}.styles{order:2}.kit-detail{order:3;border-top:0;padding-top:0}.buy-row{order:4}.assure{order:5}.cart{order:6}.gallery{order:7;margin:28px 0 0}
+  .contents{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .cart:has(.cart-foot[hidden]):has(.pay[hidden]):has(.pay-done[hidden]){display:none}
+}
 </style>
 <script>document.documentElement.classList.add('js','no-3d')</script>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script><script src="/js/pixel.js"></script>
@@ -682,6 +704,7 @@ body:has(#pay:not([hidden])) .buybar{display:none}
       <picture aria-hidden="true"><source media="(max-width: 760px)" srcset="hero-red-m.webp"><img class="red-poster" src="hero-red-d.webp" alt="" fetchpriority="high"></picture>
     </h1>
     <div class="hero-stage" id="heroStage" aria-hidden="true"><picture><source media="(max-width: 760px)" srcset="hero-props-m.webp"><img class="hero-poster" src="hero-props-d.webp" alt="" fetchpriority="high"></picture><p class="swipe-hint only-3d" id="swipeHint">Swipe the red band</p></div>
+    <figure class="hero-clip"><video data-clip muted loop playsinline preload="none" poster="/img/clip-bridge.webp" width="720" height="520" aria-label="Glute bridge with a green loop band above the knees, the other four bands on the rug"><source src="/img/clip-bridge.mp4" type="video/mp4"></video><figcaption>Day 1: glute bridge</figcaption></figure>
     <div class="hero-foot">
       <p class="lede"><b>The 30-Day Home Band Challenge.</b> Get five resistance bands, a carry bag and 30 days of 10-minute workouts you can do at home.</p>
       <div class="hero-buy">
@@ -720,6 +743,7 @@ body:has(#pay:not([hidden])) .buybar{display:none}
         </div>
       </div>
       <div class="thumbs" id="thumbs" role="group" aria-label="Product images"></div>
+      <figure class="use-clip"><video data-clip muted loop playsinline preload="none" poster="/img/clip-walk.webp" width="720" height="562" aria-label="Lateral walk with a red loop band around the ankles"><source src="/img/clip-walk.mp4" type="video/mp4"></video><figcaption>Lateral walk with the red band. One of 12 moves in the plan.</figcaption></figure>
     </div>
 
     <div class="buy" id="buyBox">
@@ -1193,8 +1217,8 @@ var CATALOG = {
   function galleryItems() {
     var kit = kitById(state.kit), st = ropeStyle(state.rope), list = [];
     var photo = { key: kitImage(kit, state.rope), alt: ALT[kit.ropeStyle ? "kit-full" : kit.img] + (kit.ropeStyle ? ", " + st.label.toLowerCase() : "") };
-    if (HL.has3d) { list.push({ key: "3d", alt: "3D model of the " + kit.label }); list.push(photo); }
-    else { list.push(photo); list.push({ key: "3d", alt: "Illustration of the bands" }); }
+    if (HL.has3d && !window.matchMedia("(max-width: 760px)").matches) { list.push({ key: "3d", alt: "3D model of the " + kit.label }); list.push(photo); }
+    else { list.push(photo); list.push({ key: "3d", alt: HL.has3d ? "3D model of the " + kit.label : "Illustration of the bands" }); }
     list.push({ key: "bands-flat", alt: ALT["bands-flat"] });
     list.push({ key: "bands-set", alt: ALT["bands-set"] });
     if (hasProduct(kit, "grip")) list.push({ key: "grip", alt: ALT.grip });
@@ -1240,6 +1264,12 @@ var CATALOG = {
   var emptyEl = document.getElementById("cartEmpty"), foot = document.getElementById("cartFoot");
   var addonEl = document.getElementById("addon"), addon = CATALOG.addons[0];
   var cartLink = document.querySelector(".cart-btn");
+  /* phones hide the empty cart, so the cart button leads to the kits until something is in it */
+  cartLink.addEventListener("click", function (e) {
+    if (cartEl.offsetParent !== null) return;
+    e.preventDefault();
+    document.getElementById("shop").scrollIntoView({ behavior: reduced() ? "auto" : "smooth" });
+  });
   document.getElementById("addonImg").src = IMG[P.grip.cut] || "";
 
   /* components carry the CJ ids so checkout can be wired to CJ later */
@@ -1395,6 +1425,12 @@ var CATALOG = {
     }, { threshold: 0.1 });
     barIo.observe(buyBtn); barIo.observe(document.getElementById("checkout"));
   }
+
+  /* Exercise clips: play only while on screen, never with reduced motion */
+  document.querySelectorAll("video[data-clip]").forEach(function (v) {
+    if (reduced() || !("IntersectionObserver" in window)) { v.controls = true; return; }
+    new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; }); } else v.pause(); }); }, { threshold: 0.25 }).observe(v);
+  });
 
   /* ---------- Mobile menu: expands in place inside the header ---------- */
   var menuBtn = document.querySelector(".menu-btn"), nav = document.getElementById("mainNav");
@@ -2370,7 +2406,9 @@ function start() {
       const q = qE(theta, pointer.x.x * 0.12, 0);
       return pose(cxPx, cy, 0, wPx, q, 1, shape);
     }
-    const T = isMobile() ? HERO_M : HERO_D, d = T[a.id];
+    /* on phones the hero shows the exercise clip instead of the props */
+    if (isMobile()) return null;
+    const T = HERO_D, d = T[a.id];
     if (!d) return null;
     /* props are laid out in a fixed-aspect box centred in the stage, so the static poster
        (object-fit: contain) lines up with the first 3D frame at every width */
