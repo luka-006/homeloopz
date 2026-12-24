@@ -1059,7 +1059,6 @@ var CATALOG = {
   var state = HL.state = { kit: "starter", rope: "blue", qty: 1 };
 
   document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = BRAND; });
-  document.title = BRAND + " | 30-Day Home Band Challenge kits";
 
   document.querySelectorAll("img[data-img]").forEach(function (im) { var k = im.getAttribute("data-img"); if (IMG[k]) im.src = IMG[k]; });
 
