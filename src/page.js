@@ -649,12 +649,27 @@ var CATALOG = {
     return Math.max(0, Math.min(1, (a - r.top) / (a - b)));
   }
   HL.progress = progress;
+  function clamp(n, a, b) { return n < a ? a : n > b ? b : n; }
+  /* 0 when the element enters the viewport, 1 while it is still on screen. */
+  function scrollSpan(el) {
+    if (!el) return 0;
+    var r = el.getBoundingClientRect();
+    var vh = window.innerHeight || 1;
+    var y = window.scrollY;
+    var docTop = r.top + y;
+    var docBot = docTop + r.height;
+    var enterY = Math.max(0, docTop - vh);
+    var leaveY = docBot - Math.max(24, vh * 0.12);
+    if (leaveY <= enterY) return y > 0 || r.bottom < vh * 0.2 ? 1 : 0;
+    var p = (y - enterY) / (leaveY - enterY);
+    return p < 0 ? 0 : p > 1 ? 1 : p;
+  }
+  HL.scrollSpan = scrollSpan;
 
   /* Fallback hero band (SVG), used when WebGL is not available */
   var svgs = [document.getElementById("bandSvg"), document.getElementById("bandSvg2")];
   var paths = [document.getElementById("bandPath"), document.getElementById("bandPath2")];
   var h1 = document.getElementById("heroTitle"), hero = document.getElementById("hero");
-  var introSpring = HLSpring.create(0);
   var bandDrag = HLSpring.create(0);
   var bandThwack = HLSpring.create(0);
   var scrollThwack = HLSpring.create(0);
@@ -670,8 +685,8 @@ var CATALOG = {
   function drawBand() {
     if (HL.has3d) return;
     var H = heroFs * 0.82;
-    var scroll = reduced() ? 0 : Math.min(1, window.scrollY / (heroH || 1));
-    var intro = introSpring.x;
+    var scroll = reduced() ? 0 : scrollSpan(h1);
+    var intro = scroll;
     var drag = reduced() ? 0 : Math.max(0, bandDrag.x);
     var base = H * 2.2;
     var W = base + (heroW * 0.98 - base) * intro + window.innerWidth * 0.35 * scroll + drag;
@@ -719,15 +734,13 @@ var CATALOG = {
     ladderReady = true;
   }
   function ladderFrame() {
-    if (!ladderReady) return;
-    if (HL.has3d) {
-      rungs.forEach(function (r) { r.sp.snap(); });
-      return;
-    }
+    if (!ladderReady || HL.has3d) return;
+    var p = scrollSpan(boxStage);
+    var kick = reduced() ? 0 : clamp(settle.x, -0.03, 0.03);
     rungs.forEach(function (r) {
-      var s = reduced() ? r.sp.target : Math.max(0.08, r.sp.x);
-      var tr = "scaleX(" + s.toFixed(4) + ") scaleY(" + (1 / Math.sqrt(Math.max(0.35, s))).toFixed(4) + ")";
-      if (r.svg._tr !== tr) { r.svg._tr = tr; r.svg.style.transform = tr; }
+      var shown = clamp(r.reach * (0.2 + 0.8 * p) + kick * r.reach, 0.08, 1);
+      var clip = "inset(0 " + ((1 - shown) * 100).toFixed(2) + "% 0 0)";
+      if (r.svg._clip !== clip) { r.svg._clip = clip; r.svg.style.clipPath = clip; r.svg.style.transform = ""; }
     });
   }
 
@@ -745,7 +758,6 @@ var CATALOG = {
   var progSvg = document.getElementById("progSvg"), progPath = document.getElementById("progPath");
   var desktop = window.matchMedia("(min-width: 1025px)");
   var lastDay = -1;
-  var howSpring = HLSpring.create(0);
   var howReady = false;
   var howOn = false;
   function layoutHow() {
@@ -759,21 +771,14 @@ var CATALOG = {
     progSvg._tr = "";
     howReady = true;
   }
-  function readHowTarget() {
-    if (reduced()) return 1;
-    if (desktop.matches) {
-      var r = how.getBoundingClientRect(), run = r.height - window.innerHeight;
-      return run > 0 ? Math.max(0, Math.min(1, (-r.top + 40) / (run * 0.9))) : 1;
-    }
-    if (!howOn) return howSpring.target;
-    return progress(track, 0.85, 0.45);
-  }
   function writeHow() {
-    var p = reduced() ? 1 : Math.max(0, howSpring.x);
-    HL.howP = Math.max(0, Math.min(1, p));
-    if (howReady && !HL.has3d) {
-      var tr = "scaleX(" + Math.max(0.06, Math.min(1.08, p)).toFixed(4) + ")";
-      if (progSvg._tr !== tr) { progSvg._tr = tr; progSvg.style.transform = tr; }
+    var p = scrollSpan(how);
+    HL.howP = p;
+    if (howReady) {
+      var kick = reduced() ? 0 : clamp(settle.x, -0.03, 0.03);
+      var shown = clamp(p + kick, 0, 1);
+      var clip = "inset(0 " + ((1 - Math.max(0.04, shown)) * 100).toFixed(2) + "% 0 0)";
+      if (progSvg._clip !== clip) { progSvg._clip = clip; progSvg.style.clipPath = clip; progSvg.style.transform = ""; }
     }
     var shown = Math.max(1, Math.min(30, Math.round(1 + HL.howP * 29)));
     if (shown !== lastDay) {
@@ -793,11 +798,9 @@ var CATALOG = {
     try { localStorage.setItem("hl-swiped", "1"); } catch (err) {}
   });
 
-  /* ---------- Elastic: one pull for headlines, bands, sections, overscroll ---------- */
-  var pull = HLSpring.create(0);
-  HL.pull = pull;
-  var speed = 0;
-  var speedKick = 0;
+  /* Scroll motion tracks position. settle is only a few percent of overshoot from scroll velocity. */
+  var settle = HLSpring.create(0);
+  HL.settle = settle;
   var lastSY = window.scrollY;
   var lastST = performance.now();
   HL.touchGesture = false;
@@ -807,20 +810,18 @@ var CATALOG = {
     try { navigator.vibrate(10); } catch (err) {}
   };
 
-  function paintStretch(tx, amount) {
+  function paintStretch(tx, p, gain) {
     if (!tx) return;
     if (reduced()) {
       if (tx._fs !== "110%") { tx._fs = "110%"; tx.style.fontStretch = "110%"; tx.style.transform = ""; tx._tr = ""; }
       return;
     }
-    var pct = Math.round((110 + amount * 15) * 4) / 4;
-    var scale = 1;
-    if (pct > 125) { scale = 1 + (pct - 125) * 0.012; pct = 125; }
-    else if (pct < 100) { scale = 1 + (pct - 100) * 0.003; pct = 100; }
+    var kick = clamp(settle.x, -0.04, 0.04);
+    var pct = 110 + p * 11 * gain + kick * 100;
+    pct = clamp(Math.round(pct * 4) / 4, 110, 125);
     var fs = pct.toFixed(2) + "%";
     if (tx._fs !== fs) { tx._fs = fs; tx.style.fontStretch = fs; }
-    var trs = Math.abs(scale - 1) < 0.001 ? "" : "scaleX(" + scale.toFixed(4) + ")";
-    if (tx._tr !== trs) { tx._tr = trs; tx.style.transform = trs; }
+    if (tx.style.transform) { tx.style.transform = ""; tx._tr = ""; }
   }
 
   var headings = [];
@@ -833,35 +834,8 @@ var CATALOG = {
     el.classList.add("elm-h");
     headings.push({ el: el, tx: tx, on: true });
   });
-  function lockHeading(h) {
-    var tx = h.tx;
-    tx.style.fontStretch = "100%";
-    var tall = tx.offsetHeight;
-    tx.style.fontStretch = "110%";
-    tall = Math.max(tall, tx.offsetHeight);
-    tx.style.fontStretch = "";
-    tx._fs = "";
-    h.el.style.height = Math.ceil(tall) + "px";
-    h.el.style.contain = "layout";
-  }
+  function lockHeading() {}
   function fitHero() {
-    h1.style.fontSize = "";
-    var box = h1.clientWidth;
-    if (box < 40) { readHeroBox(); return; }
-    var txs = heroLines.map(function (ln) { return ln.querySelector(".tx"); });
-    var guard = 0;
-    while (guard++ < 16) {
-      var fs = parseFloat(getComputedStyle(h1).fontSize) || 32;
-      var wide = false;
-      txs.forEach(function (tx) {
-        tx.style.fontStretch = "125%";
-        if (tx.getBoundingClientRect().width > box * 0.9) wide = true;
-      });
-      if (!wide || fs <= 26) break;
-      h1.style.fontSize = (fs * 0.94) + "px";
-      box = h1.clientWidth;
-    }
-    txs.forEach(function (tx) { tx.style.fontStretch = ""; tx._fs = ""; tx._tr = ""; });
     readHeroBox();
   }
 
@@ -893,14 +867,6 @@ var CATALOG = {
         h.tx._tr = "";
       }
     });
-  });
-
-  var lagBlocks = [];
-  [document.querySelector(".shop"), document.getElementById("box"), document.querySelector("#how .wrap"), document.getElementById("shipping"), document.querySelector("section[aria-labelledby='revTitle']"), document.getElementById("faq")].forEach(function (el) {
-    if (!el) return;
-    var block = { el: el, spring: HLSpring.create(0), on: false };
-    lagBlocks.push(block);
-    bindIO(el, function (on) { block.on = on; });
   });
 
   var dividers = Array.prototype.map.call(document.querySelectorAll(".stretch-div"), function (el) {
@@ -943,7 +909,6 @@ var CATALOG = {
   var rubber = scrollBand.querySelector(".rubber");
   var bandSpring = HLSpring.create(0);
   var bandDragExtra = 0;
-  var bandTop = 0;
   var bandDragging = false;
   var swallowClick = false;
   var bandHidden = false;
@@ -1098,48 +1063,41 @@ var CATALOG = {
       if (footEl && footEl.style.transform) footEl.style.transform = "";
       return;
     }
+    var cap = 6;
     if (ios) {
-      if (iosTop > 0.6) {
-        hero.style.transformOrigin = "center top";
-        hero.style.transform = "scaleY(" + (1 + iosTop / 720).toFixed(4) + ")";
-      } else if (hero.style.transform) hero.style.transform = "";
+      var iy = clamp(iosTop * 0.08, 0, cap);
+      var ib = clamp(iosBot * 0.08, 0, cap);
+      if (iy > 0.4) hero.style.transform = "translate3d(0," + iy.toFixed(2) + "px,0)";
+      else if (hero.style.transform) hero.style.transform = "";
       if (headEl && headEl.style.transform) headEl.style.transform = "";
       if (footEl) {
-        if (iosBot > 0.6) {
-          footEl.style.transformOrigin = "center bottom";
-          footEl.style.transform = "scaleY(" + (1 + iosBot / 720).toFixed(4) + ")";
-        } else if (footEl.style.transform) footEl.style.transform = "";
+        if (ib > 0.4) footEl.style.transform = "translate3d(0," + (-ib).toFixed(2) + "px,0)";
+        else if (footEl.style.transform) footEl.style.transform = "";
       }
       return;
     }
-    var t = topR.x;
-    var b = botR.x;
+    var t = clamp(topR.x * 0.05, 0, cap);
+    var b = clamp(botR.x * 0.05, 0, cap);
     if (t > 0.4) {
-      var tr = "translate3d(0," + (t * 0.42).toFixed(2) + "px,0) scaleY(" + (1 + t / 860).toFixed(4) + ")";
-      hero.style.transformOrigin = "center top";
-      hero.style.transform = tr;
-      if (headEl) { headEl.style.transformOrigin = "center top"; headEl.style.transform = tr; }
+      hero.style.transform = "translate3d(0," + t.toFixed(2) + "px,0)";
+      if (headEl) headEl.style.transform = "translate3d(0," + t.toFixed(2) + "px,0)";
     } else {
       if (hero.style.transform) hero.style.transform = "";
       if (headEl && headEl.style.transform) headEl.style.transform = "";
     }
     if (footEl) {
-      if (b > 0.4) {
-        footEl.style.transformOrigin = "center bottom";
-        footEl.style.transform = "translate3d(0," + (-b * 0.4).toFixed(2) + "px,0) scaleY(" + (1 + b / 860).toFixed(4) + ")";
-      } else if (footEl.style.transform) footEl.style.transform = "";
+      if (b > 0.4) footEl.style.transform = "translate3d(0," + (-b).toFixed(2) + "px,0)";
+      else if (footEl.style.transform) footEl.style.transform = "";
     }
   }
 
   function syncReduced() {
     if (reduced()) {
-      pull.target = 0; pull.snap();
-      introSpring.target = 1; introSpring.snap();
+      settle.target = 0; settle.snap();
       bandDrag.target = 0; bandDrag.snap();
       bandThwack.snap(); scrollThwack.snap(); bandSpring.target = 0; bandSpring.snap();
       topR.target = 0; topR.snap(); botR.target = 0; botR.snap();
-      howSpring.target = 1; howSpring.snap();
-      lagBlocks.forEach(function (block) { block.spring.target = 0; block.spring.snap(); block.el.style.transform = ""; });
+      document.querySelectorAll(".shop, #box, #how .wrap, #shipping, #faq").forEach(function (el) { el.style.transform = ""; });
       document.querySelectorAll(".tx").forEach(function (tx) {
         tx.style.fontStretch = "110%"; tx.style.transform = ""; tx._fs = "110%"; tx._tr = "";
       });
@@ -1156,42 +1114,10 @@ var CATALOG = {
   else if (reducedMQ.addListener) reducedMQ.addListener(syncReduced);
 
   var motionReady = false;
-  var lastLayoutY = -1;
-  HLSpring.before(function (dt) {
-    speed = Math.max(0, speed * Math.exp(-dt * 4.2), speedKick);
-    speedKick = 0;
-    if (reduced()) {
-      pull.target = 0;
-      howSpring.target = 1;
-      rungs.forEach(function (r) { r.sp.target = boxOn ? r.reach : 0.18; r.sp.snap(); });
-      dividers.forEach(function (d) { d.sp.target = d.on ? 1 : 0.16; d.sp.snap(); });
-      lagBlocks.forEach(function (block) { block.spring.target = 0; });
-      bandSpring.target = 0;
-      return;
-    }
-    pull.target = Math.min(1, speed / 2400);
-    rungs.forEach(function (r) { r.sp.target = boxOn ? r.reach : 0.18; });
-    dividers.forEach(function (d) { d.sp.target = d.on ? 1 : 0.16; });
-    var yNow = window.scrollY;
-    if (yNow === lastLayoutY && bandHidden && !(ios && performance.now() < iosUntil)) return;
-    lastLayoutY = yNow;
-    howSpring.target = readHowTarget();
-    var vh = window.innerHeight;
-    lagBlocks.forEach(function (block) {
-      if (!block.on) { block.spring.target = 0; return; }
-      var top = block.el.getBoundingClientRect().top;
-      var influence = 0;
-      if (top > 0 && top < vh) influence = top / vh;
-      else if (top <= 0 && top > -vh * 0.25) influence = (top / vh) * 0.35;
-      block.spring.target = influence * 42;
-    });
-    if (!bandHidden) {
-      var prog = Math.max(0, Math.min(1, yNow / (heroH || 1)));
-      bandSpring.target = Math.min(1.85, prog * 0.9 + bandDragExtra);
-      var hr = hero.getBoundingClientRect();
-      var barH = (window.innerWidth <= 760) ? 72 : 0;
-      bandTop = Math.min(vh - 46 - barH, Math.max(64, hr.bottom - 46));
-    }
+  HLSpring.before(function () {
+    if (settle.x > 0.04) { settle.x = 0.04; if (settle.v > 0) settle.v *= 0.15; }
+    if (settle.x < -0.04) { settle.x = -0.04; if (settle.v < 0) settle.v *= 0.15; }
+    if (reduced()) { settle.target = 0; settle.snap(); bandSpring.target = 0; return; }
     if (ios && performance.now() < iosUntil) {
       var br = document.body.getBoundingClientRect();
       iosTop = Math.max(0, br.top);
@@ -1200,28 +1126,18 @@ var CATALOG = {
   });
   HLSpring.after(function () {
     if (!motionReady) return false;
-    var amt = pull.x;
-    if (heroOn || Math.abs(amt) > 0.01) {
-      heroLines.forEach(function (ln) { paintStretch(ln.querySelector(".tx"), amt); });
-    }
-    var half = amt * 0.5;
-    headings.forEach(function (h) { if (h.on) paintStretch(h.tx, half); });
+    var heroP = scrollSpan(h1);
+    heroLines.forEach(function (ln) { paintStretch(ln.querySelector(".tx"), heroP, 1); });
+    headings.forEach(function (h) { paintStretch(h.tx, scrollSpan(h.el), 0.5); });
     drawBand();
     ladderFrame();
     writeHow();
     dividers.forEach(function (d) {
-      var s = reduced() ? d.sp.target : d.sp.x;
-      var tr = "scaleX(" + Math.max(0.05, s).toFixed(4) + ")";
-      if (d.svg._tr !== tr) { d.svg._tr = tr; d.svg.style.transform = tr; }
-    });
-    lagBlocks.forEach(function (block) {
-      if (reduced() || (!block.on && Math.abs(block.spring.x) < 0.25 && !block.spring.busy)) {
-        if (block.el.style.transform) block.el.style.transform = "";
-        return;
-      }
-      var y = block.spring.x;
-      if (Math.abs(y) < 0.25) { if (block.el.style.transform) block.el.style.transform = ""; return; }
-      block.el.style.transform = "translate3d(0," + y.toFixed(2) + "px,0)";
+      var p = scrollSpan(d.el);
+      var kick = reduced() ? 0 : clamp(settle.x, -0.03, 0.03);
+      var shown = clamp(0.16 + p * 0.84 + kick, 0.1, 1);
+      var clip = "inset(0 " + ((1 - shown) * 100).toFixed(2) + "% 0 0)";
+      if (d.svg._clip !== clip) { d.svg._clip = clip; d.svg.style.clipPath = clip; d.svg.style.transform = ""; }
     });
     kitNodes.forEach(function (k) {
       var sp = k._press;
@@ -1241,11 +1157,11 @@ var CATALOG = {
       cartLink.style.transform = "rotate(" + (cw * 8).toFixed(3) + "deg) scale(" + (1 + Math.max(0, cw) * 0.07).toFixed(4) + ")";
     }
     if (!bandHidden && rubber) {
-      if (scrollInd._top !== bandTop) { scrollInd._top = bandTop; scrollInd.style.top = bandTop + "px"; scrollInd.style.bottom = "auto"; }
       if (!reduced()) {
-        var stretch = 1 + bandSpring.x * 1.7;
-        var thw = 1 + scrollThwack.x * 0.2;
-        rubber.style.transform = "scaleX(" + (stretch * thw).toFixed(4) + ") scaleY(" + (thw / Math.sqrt(Math.max(0.4, stretch))).toFixed(4) + ")";
+        var sp = scrollSpan(hero);
+        var sx = clamp(1 + sp * 0.5 + Math.max(0, bandDragExtra) * 0.2 + clamp(settle.x, -0.04, 0.04) + Math.max(0, scrollThwack.x) * 0.08, 0.9, 1.55);
+        var sy = clamp(1 / Math.sqrt(sx), 0.75, 1.2);
+        rubber.style.transform = "scaleX(" + sx.toFixed(4) + ") scaleY(" + sy.toFixed(4) + ")";
       } else if (rubber.style.transform) rubber.style.transform = "";
     }
     writeEdge();
@@ -1256,10 +1172,13 @@ var CATALOG = {
     var now = performance.now();
     var y = window.scrollY;
     var dt = Math.max(8, now - lastST);
-    var inst = Math.abs(y - lastSY) / dt * 1000;
+    var dy = y - lastSY;
     lastSY = y;
     lastST = now;
-    if (inst > speedKick) speedKick = inst;
+    if (!reduced()) {
+      settle.v += clamp((dy / dt) * 0.012, -0.35, 0.35);
+      settle.target = 0;
+    }
     if (!bandDragging && y > 16) hideScrollBand();
     HLSpring.wake();
   }, { passive: true });
@@ -1291,13 +1210,10 @@ var CATALOG = {
     document.documentElement.classList.add("is-loaded");
     HL.emit("loaded");
     if (reduced()) {
-      introSpring.target = 1;
-      introSpring.snap();
       HL.lettersDone = true;
       HL.emit("letters");
       syncReduced();
     } else {
-      introSpring.target = 1;
       setTimeout(function () {
         if (!HL.lettersDone) { HL.lettersDone = true; HL.emit("letters"); }
       }, 1400);

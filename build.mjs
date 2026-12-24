@@ -52,7 +52,8 @@ function imageMap() {
 
 export function build() {
   const siteUrl = (process.env.SITE_URL || 'https://homeloopz.com').replace(/\/$/, '');
-  const fonts = "@font-face{font-family:'Archivo';src:url('/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;font-stretch:62% 125%;}";
+  const fonts = "@font-face{font-family:'Archivo Fallback';src:local('Arial'),local('Liberation Sans'),local('Nimbus Sans'),local('Helvetica');size-adjust:101.6%;ascent-override:86.42%;descent-override:20.67%;line-gap-override:0%;}"
+    + "@font-face{font-family:'Archivo';src:url('/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap;font-stretch:62% 125%;}";
   const base = read(join(src, 'partials', 'base.css')).trim();
   const checkoutCss = read(join(src, 'partials', 'checkout.css')).trim();
   const nav = inlineScript(read(join(src, 'partials', 'nav.js')).trim());
