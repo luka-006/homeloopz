@@ -7,6 +7,14 @@ import { normalizeCart, encodeCart, CartError } from '../lib/catalog.js';
 const cut = (s, n) => String(s == null ? '' : s).trim().slice(0, n);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+// CJ has no route from its US warehouses to Alaska, Hawaii, Puerto Rico, the other US territories
+// or military mail (CJ freight quotes, checked on 2026-12-25), so refuse before the card is charged.
+const NO_SHIP_STATE = /^(AK|HI|PR|VI|GU|AS|MP|FM|MH|PW|AA|AE|AP|Alaska|Hawaii|Puerto Rico|Guam)$/i;
+const NO_SHIP_ZIP = /^(00[6-9]|09\d|340|96[2-9]|99[5-9])/;
+export function noShip(a) {
+  return NO_SHIP_STATE.test(String((a && a.state) || '').trim()) || NO_SHIP_ZIP.test(String((a && a.postal_code) || '').trim());
+}
+
 export function parseShipping(s) {
   if (!s || typeof s !== 'object') throw new CartError('Add a shipping address.', 'bad_address');
   const a = s.address || {};
@@ -19,6 +27,7 @@ export function parseShipping(s) {
     },
   };
   if (ship.address.country !== 'US') throw new CartError('We ship to US addresses only.', 'bad_address');
+  if (noShip(ship.address)) throw new CartError("Sorry, we can't ship to Alaska, Hawaii, US territories or military addresses yet. You were not charged.", 'no_ship');
   if (!ship.name) throw new CartError('Add the name for the shipping label.', 'bad_address');
   if (!ship.address.line1 || !ship.address.city || !ship.address.state || !ship.address.postal_code) {
     throw new CartError('Finish the shipping address.', 'bad_address');

@@ -946,7 +946,7 @@ body:has(#pay:not([hidden])) .buybar{display:none}
 <section class="sec dark" id="shipping" aria-labelledby="shipTitle">
   <div class="wrap">
     <h2 class="sec-title wipe" id="shipTitle">Shipping and returns</h2>
-    <p class="sec-sub">Free shipping to US addresses only.</p>
+    <p class="sec-sub">Free shipping to the 48 contiguous states and Washington, DC. We can’t ship to Alaska, Hawaii, US territories or military addresses yet.</p>
     <div class="ship-grid">
       <div class="ship-item"><h3>4 to 10 business days</h3><p>Most orders arrive in 4 to 10 business days, including 1 to 3 business days for processing. We email tracking when your order ships. Kits with more than one product may arrive in separate packages.</p></div>
       <div class="ship-item"><h3>30-day returns</h3><p>Not for you? Start a return within 30 days of delivery through the contact page.</p></div>
@@ -992,7 +992,7 @@ body:has(#pay:not([hidden])) .buybar{display:none}
 </details>
 <details class="faq-item">
   <summary>When will my order arrive?</summary>
-  <p>Most orders arrive in 4 to 10 business days. That includes 1 to 3 business days for processing and 3 to 7 business days in transit. We email tracking when your order ships. Kits with more than one product may arrive in separate packages. We ship to Free shipping to US addresses only.</p>
+  <p>Most orders arrive in 4 to 10 business days. That includes 1 to 3 business days for processing and 3 to 7 business days in transit. We email tracking when your order ships. Kits with more than one product may arrive in separate packages. Shipping is free to the 48 contiguous states and Washington, DC. We can’t ship to Alaska, Hawaii, US territories or military addresses yet.</p>
 </details>
 <details class="faq-item">
   <summary>Can I return it?</summary>
@@ -2758,7 +2758,12 @@ HL.fontsReady.then(() => {
           e.resolve({ emailRequired: true, phoneNumberRequired: true, shippingAddressRequired: true, allowedShippingCountries: ["US"],
             shippingRates: [{ id: "free", displayName: "Free US shipping", amount: 0 }] });
         });
-        express.on("shippingaddresschange", function (e) { e.resolve(); });
+        /* CJ can't reach Alaska, Hawaii, the territories or military mail. The server refuses these too. */
+        express.on("shippingaddresschange", function (e) {
+          var a = e.address || {};
+          if (/^(AK|HI|PR|VI|GU|AS|MP|FM|MH|PW|AA|AE|AP)$/i.test(a.state || "") || /^(00[6-9]|09\d|340|96[2-9]|99[5-9])/.test(a.postal_code || "")) { e.reject(); return; }
+          e.resolve();
+        });
         express.on("confirm", function (e) {
           var b = e.billingDetails || {}, sh = e.shippingAddress || {};
           var addr = sh.address || b.address || {};
