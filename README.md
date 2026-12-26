@@ -2,15 +2,38 @@
 
 **Status 2026-12-26**
 
-- **3D body style: approved.** First video is `edits/b01-desk.json`. Use this one. How it works is below.
+- **Sales video (`edits/s01-january.json`): the current direction.** Built after Luka said the videos must make people buy the kit. Still waiting for his yes. How it works is below.
+- 3D body style (`archive/b01` to `b03`): Luka turned it down, it only shows exercises and does not sell anything. Don't post them.
 - Voice-led edit of stock clips (`archive/e01-hold.json`): Luka turned it down. Don't post it.
 - Plain style, one label on a stock clip (`archive/h01` to `h14`): Luka turned it down. Don't post them.
 
 To run an old spec anyway, copy it from `archive/` back to `edits/` or `specs/`.
 
-## 3D body style
+## Sales video
 
-The look: a silver faceless mannequin in a dark studio, a plain green loop band, and muscles that light up orange when they work. One idea or joke per video, few words, hard cuts on the beat, a loop that makes sense. No voice, price, logo or link.
+Every video has to sell. Order: a reason to stop scrolling, the product early, what is in the kit, how it is used, the price, where to buy. The style Luka likes is voice, word-by-word captions in white and yellow in the heavy wide font, fast cuts, real product photos, an end card with the price.
+
+    npm ci
+    pip install numpy opencv-python-headless pillow --break-system-packages   # only if they are missing
+    python3 salesprep.py                                      # once, about 1 min: makes the drop clip and the phone layer
+    python3 salescut.py edits/s01-january.json                # crops the exercise clips, makes the end card background
+    node sales.mjs --check --at=0,3.5,5.6,9.4,13,19.5 s01-january   # stills, look at them first
+    node sales.mjs s01-january                                # picture, out/s01-january-v.mp4, about 5 min
+    python3 mixbody.py edits/s01-january.json out/s01-january.wav   # voice, music, effects
+    ffmpeg -i out/s01-january-v.mp4 -i out/s01-january.wav -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/no-gym-this-january.mp4
+
+`s01-january` (20.3 s): "Don't join a gym this January", $69 payments pile up on a phone while the visits drop to 0, five bands land on it, $24.99 once, five levels, three moves, the 30-day plan, end card.
+
+- `src/Phone.tsx` draws our own pages on the lit screen of a photographed phone (`jan/quads.json` holds the screen corners, `jan/quad.py` finds them in a new picture). `src/Sales.tsx` holds the scenes. All times, words and camera moves are in the spec.
+- Pictures (`public/jan/phone.jpg`, `plan.jpg`) and the drop (`jan/drop-raw.mp4`) are AI-made from the real product photos: check band colors and labels on every new one. The bands in the level shot and on the end card are cut from the supplier's real photos. `moves/` are the realistic clips from the first ads.
+- Cost: nano_banana_3 0.75 credits per 2K picture and 2 per 4K, minimax_h3 8 per 4 s clip, elevenlabs_v4 (voice Quinn) about 2 per script.
+- The gym price is the US average of the Health & Fitness Association for 2024. Keep the source line on screen, and check the number again before using it in a new year.
+- The voice speaks for the shop. Never let it sound like a customer.
+- AI label on when posting. Every video needs Luka's yes before it is scheduled or posted.
+
+## 3D body style (turned down)
+
+The specs are in `archive/`, copy one back to `edits/` to run it. The look: a silver faceless mannequin in a dark studio, a plain green loop band, and muscles that light up orange when they work. One idea or joke per video, few words, hard cuts on the beat, a loop that makes sense. No voice, price, logo or link, and that is why it was turned down.
 
     npm ci
     pip install numpy opencv-python-headless pillow --break-system-packages   # only if they are missing
@@ -46,7 +69,7 @@ These videos are AI-made pictures: post them with the AI label on (`isAiGenerate
     node edit.mjs --check e01-hold             # stills
     node edit.mjs e01-hold                     # out/e01-hold.mp4
 
-Makes short vertical videos (1080x1920) that look like something a person posted, not like an ad. Everything runs locally and is free: Remotion, ffmpeg, TikTok Sans, Pexels clips, Mixkit music and sounds.
+The first version made short vertical videos (1080x1920) that look like something a person posted, not like an ad. Everything runs locally and is free: Remotion, ffmpeg, TikTok Sans, Pexels clips, Mixkit music and sounds.
 
 ## How to make a video
 
@@ -75,11 +98,11 @@ Clips, music and sounds are downloaded on first use from the links in `media.jso
 
 ## Rules for every video
 
-1. The first frame already moves and already has the text. No intro, no logo.
+1. The first frame already moves and already has the text. No intro.
 2. The first line is something the viewer has said or felt, or a question they want answered. Seven words is better than twelve.
 3. Something changes by second 2 to 3 (cut, sound stops, the joke turns).
-4. 7 to 11 seconds. End on the joke or the tip, then it loops.
-5. No price, no logo, no link, no "shop now", no end card. The bio does the selling.
+4. 15 to 21 seconds for a sales video. End on the price and the address, held for at least 2.5 seconds.
+5. It has to sell: product early, a reason to buy, what is in the kit, the price, where to buy. (The old rule was no price and no logo. Luka turned those videos down.)
 6. No made-up reviews, customers or results. No medical claims, no before and after, no comments about anyone's body or weight.
 7. People in the clips are models. Never say they use or recommend the product, and never make them look bad.
 8. Tips must be true and safe for a beginner.

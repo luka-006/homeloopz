@@ -1,0 +1,11 @@
+// node sales.mjs [--check --at=1.2,3] [--still=<seconds>] <id>   renders edits/<id>.json with the Sales composition
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync as x } from 'node:child_process'; import { bundle } from '@remotion/bundler'; import { renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+const a = process.argv.slice(2), id = a.find((v) => !v.startsWith('--')), arg = (k) => a.find((v) => v.startsWith(`--${k}=`))?.slice(k.length + 3), s = JSON.parse(fs.readFileSync(`edits/${id}.json`, 'utf8'));
+const exe = process.env.CHROME || ['/opt/pw-browsers/chromium_headless_shell', '/opt/pw-browsers/chromium'].find(fs.existsSync), serveUrl = await bundle({ entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public') });
+const o = { serveUrl, inputProps: s, browserExecutable: exe, chromiumOptions: { gl: 'swangle' }, logLevel: 'error' };
+if (arg('still')) { const c = await selectComposition({ ...o, id: 'PhoneStill' }); await renderStill({ ...o, composition: c, frame: Math.round(Number(arg('still')) * 60), output: path.resolve(`out/${id}-still.png`), scale: 4 / 3 }); console.log(`out/${id}-still.png`); }
+else { const c = await selectComposition({ ...o, id: 'Sales' });
+  if (a.includes('--check')) { const f = []; for (const t of arg('at').split(',').map(Number)) { const p = path.resolve(`out/${id}-s${t.toFixed(2)}.jpg`); await renderStill({ ...o, composition: c, frame: Math.min(c.durationInFrames - 1, Math.round(t * 60)), output: p, imageFormat: 'jpeg', jpegQuality: 90, scale: Number(arg('scale') || 0.34) }); f.push(p); }
+    x('python3', ['-c', 'import sys\nfrom PIL import Image\ni=[Image.open(f).convert("RGB") for f in sys.argv[2:]]\nn=min(6,len(i))\nw,h=i[0].size\no=Image.new("RGB",(n*(w+4),((len(i)+n-1)//n)*(h+4)),"#f0f")\nfor k,a in enumerate(i): o.paste(a,((k%n)*(w+4),(k//n)*(h+4)))\no.save(sys.argv[1],quality=88)', `out/${id}-check.jpg`, ...f]); f.forEach((p) => fs.unlinkSync(p)); console.log(`out/${id}-check.jpg`); }
+  else { await renderMedia({ ...o, composition: c, codec: 'h264', crf: 17, colorSpace: 'bt709', muted: true, concurrency: 2, outputLocation: `out/${id}-v.mp4`, imageFormat: 'jpeg', jpegQuality: 95 }); console.log(`out/${id}-v.mp4`); } }
+fs.rmSync(serveUrl, { recursive: true, force: true });

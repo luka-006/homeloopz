@@ -4,6 +4,7 @@ import { Native, total } from './Native';
 import { Chat, chatTotal } from './Chat';
 import { Edit } from './Edit';
 import { Body } from './Body';
+import { Sales, PhoneStill } from './Sales';
 export const FPS = 30;
 export const Root: React.FC = () => (
   <>
@@ -15,5 +16,7 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(props.dur * FPS) })} />
     <Composition id="Body" component={Body as any} width={1080} height={1920} fps={60} durationInFrames={300} defaultProps={{ id: 'x', dur: 10, texts: [], cam: [[1, 0, 0]] } as any}
       calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(props.dur * 60) })} />
+    {['Sales', 'PhoneStill'].map((id) => <Composition key={id} id={id} component={(id === 'Sales' ? Sales : PhoneStill) as any} width={1080} height={1920} fps={60} durationInFrames={300} defaultProps={{ id: 'x', dur: 10 } as any}
+      calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(props.dur * 60) })} />)}
   </>
 );

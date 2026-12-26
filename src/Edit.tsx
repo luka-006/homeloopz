@@ -3,11 +3,11 @@ import React from 'react';
 import { AbsoluteFill, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, Easing } from 'remotion';
 const Y = '#FFD23F', R = '#FF5A3C';
 let loaded = false;
-const useBrandFont = () => {
+export const useBrandFont = () => {
   if (loaded || typeof document === 'undefined') return; loaded = true; const h = delayRender('font');
   new FontFace('XW', `url(${staticFile('fonts/ArchivoXWBlack.ttf')})`).load().then((f) => { (document as any).fonts.add(f); continueRender(h); });
 };
-const noise = (t: number, s: number) => Math.sin(t * 12.9 + s) * 0.5 + Math.sin(t * 31.7 + s * 2.1) * 0.35 + Math.sin(t * 57.3 + s * 3.7) * 0.25;
+export const noise = (t: number, s: number) => Math.sin(t * 12.9 + s) * 0.5 + Math.sin(t * 31.7 + s * 2.1) * 0.35 + Math.sin(t * 57.3 + s * 3.7) * 0.25;
 const out = Easing.out(Easing.cubic), cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 const Shot: React.FC<{ c: any; src: string; n: number }> = ({ c, src, n }) => {
@@ -30,7 +30,7 @@ const Word: React.FC<{ x: W; t0: number; size: number }> = ({ x, t0, size }) => 
     </span>
   );
 };
-const Cap: React.FC<{ c: any }> = ({ c }) => (
+export const Cap: React.FC<{ c: any }> = ({ c }) => (
   <div style={{ position: 'absolute', left: 40, right: 40, top: c.y ?? 1190, textAlign: 'center', fontFamily: 'XW', lineHeight: 1.0, letterSpacing: -2, transform: `rotate(${c.rot ?? -1.5}deg)`, textShadow: '0 6px 26px rgba(0,0,0,.6), 0 3px 6px rgba(0,0,0,.5)' }}>
     {c.lines.map((l: W[], i: number) => <div key={i} style={{ whiteSpace: 'nowrap', marginTop: i ? 10 : 0 }}>{l.map((x, j) => <Word key={j} x={x} t0={c.at} size={c.size ?? 104} />)}</div>)}
   </div>
