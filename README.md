@@ -11,6 +11,12 @@ Makes short vertical videos (1080x1920) that look like something a person posted
 
 Clips, music and sounds are downloaded on first use from the links in `media.json`. They are not stored here because their licenses don't allow passing the files on.
 
+## Posting it through vidIQ
+
+1. `vidiq_social_post_list` with `_save_result_to_file: true`, then `python3 plan.py <that file>`: days already scheduled, next free slots, specs not posted yet.
+2. `vidiq_video_upload` with `localFile` (path, `stat -c %s`, video/mp4) and `_save_result_to_file: true`, then `python3 upload.py <that file>`, then `vidiq_video_upload` with only the `uploadId` until `status` is `ready`.
+3. `vidiq_social_post_draft_create` with the `uploadId` as media, the spec's `caption` as text, and the next free slot as `publishAt`. A draft is not public. Publishing needs Luka's yes for that video.
+
 ## A spec (`specs/<id>.json`)
 
 - `scenes`: clip id from `media.json`, `from` (second in the clip), `dur` (seconds in the video), `speed`. Optional: `zoom`, `zx`, `zy` (0 to 1, which part to keep), `shake` (pixels), `push` (slow zoom).
