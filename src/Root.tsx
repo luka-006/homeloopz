@@ -2,6 +2,7 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { Native, total } from './Native';
 import { Chat, chatTotal } from './Chat';
+import { Edit } from './Edit';
 export const FPS = 30;
 export const Root: React.FC = () => (
   <>
@@ -9,5 +10,7 @@ export const Root: React.FC = () => (
       calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(total(props) * FPS) })} />
     <Composition id="Chat" component={Chat as any} width={1080} height={1920} fps={FPS} durationInFrames={300} defaultProps={{ name: 'x', lines: [], hold: 1 } as any}
       calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(chatTotal(props) * FPS) })} />
+    <Composition id="Edit" component={Edit as any} width={1080} height={1920} fps={FPS} durationInFrames={300} defaultProps={{ id: 'x', dur: 10, cuts: [] } as any}
+      calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(props.dur * FPS) })} />
   </>
 );

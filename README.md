@@ -1,5 +1,12 @@
 # Home Loopz video kit
 
+**Status 2026-12-26:** Luka turned down the plain style (one label on a stock clip). Those specs are in `archive/`, don't post them. The new style is in `edits/`: voice, words that pop with the voice, a cut about every second, zooms, drawn marks, sound effects. It still needs his yes.
+
+    python3 cutedit.py edits/e01-hold.json     # cuts the shots from the 4K clips in clips/<id>-4k.mp4
+    python3 clean.py edits/e01-hold.json       # removes other brands' lettering from the band
+    node edit.mjs --check e01-hold             # stills
+    node edit.mjs e01-hold                     # out/e01-hold.mp4
+
 Makes short vertical videos (1080x1920) that look like something a person posted, not like an ad. Everything runs locally and is free: Remotion, ffmpeg, TikTok Sans, Pexels clips, Mixkit music and sounds.
 
 ## How to make a video
