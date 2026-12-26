@@ -1,6 +1,45 @@
 # Home Loopz video kit
 
-**Status 2026-12-26:** Luka turned down the plain style (one label on a stock clip). Those specs are in `archive/`, don't post them. The new style is in `edits/`: voice, words that pop with the voice, a cut about every second, zooms, drawn marks, sound effects. It still needs his yes.
+**Status 2026-12-26**
+
+- **3D body style: approved.** First video is `edits/b01-desk.json`. Use this one. How it works is below.
+- Voice-led edit of stock clips (`archive/e01-hold.json`): Luka turned it down. Don't post it.
+- Plain style, one label on a stock clip (`archive/h01` to `h14`): Luka turned it down. Don't post them.
+
+To run an old spec anyway, copy it from `archive/` back to `edits/` or `specs/`.
+
+## 3D body style
+
+The look: a silver faceless mannequin in a dark studio, a plain green loop band, and muscles that light up orange when they work. One idea or joke per video, few words, hard cuts on the beat, a loop that makes sense. No voice, price, logo or link.
+
+    npm ci
+    pip install numpy opencv-python-headless pillow --break-system-packages   # only if they are missing
+    python3 bodyprep.py                                       # once, a few minutes: smooth 72 fps versions of the clips
+    python3 bodybase.py edits/b02-trainer.json --stills 0,5.9,10.3 look.jpg   # picture only, a few frames
+    python3 bodybase.py edits/b02-trainer.json                # picture track in public/cut/, about 1 min
+    node body.mjs --check --at=0,5.9,10.3 b02-trainer         # stills with the text, look at them first
+    node body.mjs b02-trainer                                 # picture, text and sound in out/, about 3 min
+
+| Spec | Idea | Length |
+|---|---|---|
+| `b01-desk` | glutes are OFF from 9 to 5, two exercises with a band, same chair 10 minutes later, ON | 11.7 s |
+| `b02-trainer` | trainer says "10 more seconds" and the count gets stuck, then starts again | 11.7 s |
+| `b03-reps` | 15 banded squats, rep 1 to rep 15 get hotter, then "Round 1 of 3" | 8.7 s |
+
+The three clips (`body/`, made with Higgsfield minimax_h3 from still images, static camera). Frames are those of the 72 fps versions, 316 in all:
+
+- `desk`: slumped and cold up to 100, the glutes light up from 105, brightest around 192, sits upright by 230. Frames 105 to 130 are lit but still slumped, good for a flicker.
+- `bridge`: starts to move at 45, at the top from 245 on. The glow grows from 96 to 230. Hips drop about 11 px in the close-up between frame 250 and 225, that is how the tremble works.
+- `squat`: stands up to 28, lowest at 210. The glow grows from 120 to 216.
+- `band.jpg`: close-up of hands pulling the band over the knees.
+
+A new exercise costs about 8 Higgsfield credits per 4 s clip and about 1 per image (start and end pose). New videos from the clips that are here cost nothing.
+
+In a spec (`edits/b0*.json`): `cuts` say which clip, how time runs (`rep` = one repetition, `hold` = stay at the top and tremble, `grind` = one slow repetition, `keys`, `lin`), the camera, `glow` (1 = as filmed, below 1 cooler, above 1 hotter), `embers`, `quake`, `warm` (heat that stays in the metal). `hits` are the beats that shake the picture. `texts`, `switch`, `timer` and `counter` are drawn by `src/Body.tsx`. `audio` is mixed by `mixbody.py`. The music has a beat of 0.728 s and a bar of 2.913 s, cuts sit on it.
+
+These videos are AI-made pictures: post them with the AI label on (`isAiGenerated` for TikTok and Instagram). Every video needs Luka's yes before it is scheduled or posted.
+
+## Older styles
 
     python3 cutedit.py edits/e01-hold.json     # cuts the shots from the 4K clips in clips/<id>-4k.mp4
     python3 clean.py edits/e01-hold.json       # removes other brands' lettering from the band
@@ -58,6 +97,6 @@ Clips, music and sounds are downloaded on first use from the links in `media.jso
 ## Licenses
 
 - Remotion: free for a company of up to 3 people.
-- TikTok Sans: SIL Open Font License (`public/fonts/OFL.txt`).
+- TikTok Sans and Archivo: SIL Open Font License (`public/fonts/OFL.txt`, `public/fonts/OFL-Archivo.txt`).
 - Pexels clips: free for commercial use, no credit needed. We still name the author in the caption.
 - Mixkit music and sounds: free for commercial social media posts and online ads.

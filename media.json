@@ -209,6 +209,12 @@
    "bpm": 117,
    "start": 58.47,
    "url": "https://assets.mixkit.co/music/1089/1089.mp3"
+  },
+  "267": {
+   "name": "dark trap, quiet intro and a drop, used by the 3D body videos",
+   "bpm": 82.4,
+   "start": 8.72,
+   "url": "https://assets.mixkit.co/music/267/267.mp3"
   }
  },
  "sfx": {
@@ -275,6 +281,46 @@
   "20": {
    "what": "wild geese",
    "url": "https://assets.mixkit.co/active_storage/sfx/20/20-preview.mp3"
+  },
+  "498": {
+   "what": "deep impact, peak at 0.10 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/498/498-preview.mp3"
+  },
+  "3115": {
+   "what": "short swoosh, peak at 0.10 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/3115/3115-preview.mp3"
+  },
+  "1464": {
+   "what": "quick swoosh",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1464/1464-preview.mp3"
+  },
+  "2182": {
+   "what": "wood hit",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2182/2182-preview.mp3"
+  },
+  "1345": {
+   "what": "short fire whoosh, peak at 0.6 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1345/1345-preview.mp3"
+  },
+  "1705": {
+   "what": "big whoosh with impact, peak at 0.23 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1705/1705-preview.mp3"
+  },
+  "2967": {
+   "what": "electric buzz, 1 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2967/2967-preview.mp3"
+  },
+  "2961": {
+   "what": "electric sparks",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2961/2961-preview.mp3"
+  },
+  "2589": {
+   "what": "riser, peak at 1.78 s",
+   "url": "https://assets.mixkit.co/active_storage/sfx/2589/2589-preview.mp3"
+  },
+  "1791": {
+   "what": "ding",
+   "url": "https://assets.mixkit.co/active_storage/sfx/1791/1791-preview.mp3"
   }
  }
 }

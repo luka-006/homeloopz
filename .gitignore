@@ -3,3 +3,6 @@ clips/
 audio/
 out/
 public/cut/
+body/*-*72.mp4
+body/*.part
+__pycache__/
