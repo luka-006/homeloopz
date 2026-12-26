@@ -2,6 +2,20 @@
   "buildCommand": "",
   "outputDirectory": "site-v5",
   "framework": null,
+  "rewrites": [
+    {
+      "source": "/tt",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/ig",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fb",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/fonts/(.*)",
