@@ -1,0 +1,89 @@
+{
+ "scenes": [
+  {
+   "clip": "8836979",
+   "from": 1.15,
+   "dur": 2.6,
+   "speed": 1.2,
+   "cy": 0.5
+  },
+  {
+   "clip": "8836979",
+   "from": 8.0,
+   "dur": 5.6,
+   "speed": 1.2,
+   "cy": 0.1
+  }
+ ],
+ "texts": [
+  {
+   "t": "POV: you said\n\"it's just a rubber band\"",
+   "at": 0,
+   "until": 2.6,
+   "y": 250
+  },
+  {
+   "t": "rep 3",
+   "at": 2.6,
+   "until": 3.7,
+   "y": 1235,
+   "kind": "outline",
+   "size": 84
+  },
+  {
+   "t": "rep 4",
+   "at": 3.7,
+   "until": 4.7,
+   "y": 1235,
+   "kind": "outline",
+   "size": 84
+  },
+  {
+   "t": "rep 5",
+   "at": 4.7,
+   "until": 5.6,
+   "y": 1235,
+   "kind": "outline",
+   "size": 84
+  },
+  {
+   "t": "there are 12 more",
+   "at": 5.6,
+   "until": 9,
+   "y": 1235,
+   "kind": "outline",
+   "size": 84
+  }
+ ],
+ "music": {
+  "id": 1190,
+  "from": 27.84,
+  "vol": 1,
+  "cut": [
+   [
+    2.6,
+    9
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 704,
+   "at": 2.45,
+   "vol": 0.55,
+   "dur": 0.9
+  },
+  {
+   "id": 2232,
+   "at": 3.0,
+   "vol": 0.22,
+   "dur": 4
+  },
+  {
+   "id": 1927,
+   "at": 5.9,
+   "vol": 0.35
+  }
+ ],
+ "caption": "famous last words\n\n#resistancebands #homeworkout #legday #fitnesshumor #glutes\n\nVideo: MART PRODUCTION / Pexels"
+}

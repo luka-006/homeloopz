@@ -1,0 +1,133 @@
+{
+ "name": "My Old Gym",
+ "initial": "M",
+ "hook": "texts from the gym\nI stopped going to",
+ "lines": [
+  {
+   "who": "them",
+   "t": "we miss you!",
+   "at": 0
+  },
+  {
+   "who": "them",
+   "t": "it's been 214 days",
+   "at": 0
+  },
+  {
+   "who": "me",
+   "t": "I work out at home now",
+   "at": 1.4
+  },
+  {
+   "who": "them",
+   "t": "with WHAT",
+   "at": 2.7,
+   "typing": 0.7
+  },
+  {
+   "who": "me",
+   "t": "a band",
+   "at": 3.7
+  },
+  {
+   "who": "them",
+   "t": "a band??",
+   "at": 4.6,
+   "typing": 0.5
+  },
+  {
+   "who": "me",
+   "t": "it lives in my sock drawer",
+   "at": 5.9
+  },
+  {
+   "who": "them",
+   "t": "towels are free this month",
+   "at": 7.6,
+   "typing": 1.0
+  },
+  {
+   "who": "me",
+   "t": "mine are free every month",
+   "at": 9.0
+  },
+  {
+   "who": "note",
+   "t": "My Old Gym left the chat",
+   "at": 10.1
+  }
+ ],
+ "hold": 1.7,
+ "music": {
+  "id": 764,
+  "from": 35.2,
+  "vol": 0.6,
+  "cut": [
+   [
+    10.0,
+    13
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 2354,
+   "at": 0.02,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 2.7,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 4.6,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 7.6,
+   "vol": 0.5
+  },
+  {
+   "id": 2356,
+   "at": 1.4,
+   "vol": 0.4
+  },
+  {
+   "id": 2356,
+   "at": 3.7,
+   "vol": 0.4
+  },
+  {
+   "id": 2356,
+   "at": 5.9,
+   "vol": 0.4
+  },
+  {
+   "id": 2356,
+   "at": 9.0,
+   "vol": 0.4
+  },
+  {
+   "id": 2535,
+   "at": 0.7,
+   "vol": 0.2,
+   "dur": 0.65
+  },
+  {
+   "id": 2535,
+   "at": 5.1,
+   "vol": 0.2,
+   "dur": 0.75
+  },
+  {
+   "id": 2535,
+   "at": 8.2,
+   "vol": 0.2,
+   "dur": 0.75
+  }
+ ],
+ "caption": "it is not you, it is the parking\n\n#homeworkout #gymhumor #homegym #resistancebands #workoutathome"
+}

@@ -1,0 +1,72 @@
+{
+ "scenes": [
+  {
+   "clip": "4057400",
+   "from": 0.5,
+   "dur": 2.2,
+   "speed": 1.3
+  },
+  {
+   "clip": "4057410",
+   "from": 4.5,
+   "dur": 2.0,
+   "speed": 1.1
+  },
+  {
+   "clip": "4057410",
+   "from": 16.0,
+   "dur": 2.0,
+   "speed": 1.1
+  },
+  {
+   "clip": "4057410",
+   "from": 38.0,
+   "dur": 2.8,
+   "speed": 1.1
+  }
+ ],
+ "texts": [
+  {
+   "t": "home workout.\nno distractions.",
+   "at": 0,
+   "until": 2.2,
+   "y": 235
+  },
+  {
+   "t": "set 1",
+   "at": 2.2,
+   "until": 4.2,
+   "y": 1440,
+   "kind": "outline",
+   "size": 90
+  },
+  {
+   "t": "still set 1",
+   "at": 4.2,
+   "until": 6.2,
+   "y": 1440,
+   "kind": "outline",
+   "size": 90
+  },
+  {
+   "t": "anyway. the dog\nhad a great workout.",
+   "at": 6.2,
+   "until": 12,
+   "y": 1400
+  }
+ ],
+ "music": {
+  "id": 10,
+  "from": 50.6,
+  "vol": 1
+ },
+ "sfx": [
+  {
+   "id": 741,
+   "at": 2.25,
+   "vol": 0.4,
+   "dur": 1.5
+  }
+ ],
+ "caption": "he counts it as cardio\n\n#shibainu #funnydogs #homeworkout #workoutathome #fitnesshumor\n\nVideos: cottonbro studio / Pexels"
+}

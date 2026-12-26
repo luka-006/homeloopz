@@ -1,0 +1,79 @@
+{
+ "scenes": [
+  {
+   "clip": "6326805",
+   "from": 0.6,
+   "dur": 2.42,
+   "speed": 1.8
+  },
+  {
+   "clip": "6326821",
+   "from": 5.2,
+   "dur": 1.81,
+   "speed": 1.2
+  },
+  {
+   "clip": "6326818",
+   "from": 0.3,
+   "dur": 1.81,
+   "speed": 1.2
+  },
+  {
+   "clip": "6326818",
+   "from": 2.4,
+   "dur": 3.02,
+   "speed": 2.4
+  }
+ ],
+ "texts": [
+  {
+   "t": "band feels too easy?\ndon't buy a heavier one",
+   "at": 0,
+   "until": 2.42,
+   "y": 215
+  },
+  {
+   "t": "here = easy mode",
+   "at": 2.42,
+   "until": 4.23,
+   "y": 250
+  },
+  {
+   "t": "slide it down here",
+   "at": 4.23,
+   "until": 6.04,
+   "y": 250
+  },
+  {
+   "t": "same band.\nmuch harder.",
+   "at": 6.04,
+   "until": 7.85,
+   "y": 215
+  },
+  {
+   "t": "longer lever. that's it.",
+   "at": 7.85,
+   "until": 10,
+   "y": 250
+  }
+ ],
+ "marks": [
+  {
+   "at": 2.75,
+   "until": 4.23,
+   "d": "M 250 690 C 230 560, 820 540, 860 660 C 890 770, 330 800, 250 680"
+  },
+  {
+   "at": 4.55,
+   "until": 6.04,
+   "d": "M 120 1300 C 90 1170, 700 1150, 740 1270 C 770 1390, 190 1410, 120 1290"
+  }
+ ],
+ "music": {
+  "id": 101,
+  "from": 0.19,
+  "vol": 1
+ },
+ "sfx": [],
+ "caption": "Works for side steps, leg raises and kickbacks. Try it before you spend money on a heavier band.\n\n#resistancebands #glutes #homeworkout #workouttips #gluteworkout\n\nVideos: Pavel Danilyuk / Pexels"
+}

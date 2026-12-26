@@ -1,0 +1,101 @@
+{
+ "scenes": [
+  {
+   "clip": "6326780",
+   "from": 0.4,
+   "dur": 2.3,
+   "speed": 1.2
+  },
+  {
+   "clip": "6326780",
+   "from": 3.4,
+   "dur": 1.5,
+   "speed": 1.4
+  },
+  {
+   "clip": "6326780",
+   "from": 5.6,
+   "dur": 1.5,
+   "speed": 1.4,
+   "zoom": 1.2,
+   "zy": 0.2
+  },
+  {
+   "clip": "6326780",
+   "from": 7.8,
+   "dur": 1.5,
+   "speed": 1.4,
+   "zoom": 1.4,
+   "zy": 0.15
+  },
+  {
+   "clip": "6326780",
+   "from": 10.0,
+   "dur": 2.4,
+   "speed": 0.9,
+   "zoom": 1.6,
+   "zy": 0.12,
+   "shake": 5
+  }
+ ],
+ "texts": [
+  {
+   "t": "trainer: \"last rep!\"",
+   "at": 0,
+   "until": 2.3,
+   "y": 1290
+  },
+  {
+   "t": "last_rep_2",
+   "at": 2.3,
+   "until": 3.8,
+   "y": 1290
+  },
+  {
+   "t": "last_rep_FINAL",
+   "at": 3.8,
+   "until": 5.3,
+   "y": 1290
+  },
+  {
+   "t": "last_rep_FINAL_v2",
+   "at": 5.3,
+   "until": 6.8,
+   "y": 1290
+  },
+  {
+   "t": "last_rep_FINAL_v2\n(1)_use_this_one",
+   "at": 6.8,
+   "until": 12,
+   "y": 1260
+  }
+ ],
+ "music": {
+  "id": 757,
+  "from": 42.19,
+  "vol": 1
+ },
+ "sfx": [
+  {
+   "id": 2354,
+   "at": 2.3,
+   "vol": 0.35
+  },
+  {
+   "id": 2354,
+   "at": 3.8,
+   "vol": 0.35
+  },
+  {
+   "id": 2354,
+   "at": 5.3,
+   "vol": 0.35
+  },
+  {
+   "id": 2354,
+   "at": 6.8,
+   "vol": 0.35
+  }
+ ],
+ "caption": "there is always a v3\n\n#gymhumor #resistancebands #workoutmotivation #officehumor #homeworkout\n\nVideo: Pavel Danilyuk / Pexels"
+}

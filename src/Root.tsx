@@ -1,0 +1,13 @@
+import React from 'react';
+import { Composition } from 'remotion';
+import { Native, total } from './Native';
+import { Chat, chatTotal } from './Chat';
+export const FPS = 30;
+export const Root: React.FC = () => (
+  <>
+    <Composition id="Native" component={Native as any} width={1080} height={1920} fps={FPS} durationInFrames={300} defaultProps={{ id: 'x', scenes: [], texts: [] } as any}
+      calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(total(props) * FPS) })} />
+    <Composition id="Chat" component={Chat as any} width={1080} height={1920} fps={FPS} durationInFrames={300} defaultProps={{ name: 'x', lines: [], hold: 1 } as any}
+      calculateMetadata={({ props }: any) => ({ durationInFrames: Math.round(chatTotal(props) * FPS) })} />
+  </>
+);

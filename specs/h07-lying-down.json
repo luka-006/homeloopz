@@ -1,0 +1,68 @@
+{
+ "scenes": [
+  {
+   "clip": "6525525",
+   "from": 0.3,
+   "dur": 2.3,
+   "speed": 1.2
+  },
+  {
+   "clip": "6525525",
+   "from": 1.0,
+   "dur": 2.2,
+   "speed": 1.6,
+   "zoom": 1.75,
+   "zx": 0.75,
+   "zy": 0.62
+  },
+  {
+   "clip": "7477907",
+   "from": 0.4,
+   "dur": 2.2,
+   "speed": 1.9
+  },
+  {
+   "clip": "6525525",
+   "from": 2.6,
+   "dur": 2.9,
+   "speed": 1.1
+  }
+ ],
+ "texts": [
+  {
+   "t": "leg day for people who\nwould rather lie down",
+   "at": 0,
+   "until": 2.3,
+   "y": 420,
+   "kind": "dark"
+  },
+  {
+   "t": "glute bridge\nx15",
+   "at": 2.3,
+   "until": 4.5,
+   "y": 330,
+   "kind": "dark"
+  },
+  {
+   "t": "clamshells\nx12 each side",
+   "at": 4.5,
+   "until": 6.7,
+   "y": 235,
+   "kind": "dark"
+  },
+  {
+   "t": "3 rounds. about 6 minutes.\nyou never stood up.",
+   "at": 6.7,
+   "until": 12,
+   "y": 420,
+   "kind": "dark"
+  }
+ ],
+ "music": {
+  "id": 764,
+  "from": 35.2,
+  "vol": 1
+ },
+ "sfx": [],
+ "caption": "Save it for a day when standing is not an option.\n\n#glutebridge #lazyworkout #homeworkout #resistancebands #legday\n\nVideos: Polina Tankilevitch, Angela Roma / Pexels"
+}

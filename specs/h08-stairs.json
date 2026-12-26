@@ -1,0 +1,82 @@
+{
+ "scenes": [
+  {
+   "clip": "7877150",
+   "from": 2.62,
+   "dur": 1.9,
+   "speed": 1.15
+  },
+  {
+   "clip": "7877150",
+   "from": 2.75,
+   "dur": 5.4,
+   "speed": 0.36
+  }
+ ],
+ "texts": [
+  {
+   "t": "leg day was fine,\nbarely felt it",
+   "at": 0,
+   "until": 1.9,
+   "y": 1370
+  },
+  {
+   "t": "the stairs,\n24 hours later",
+   "at": 1.9,
+   "until": 9,
+   "y": 1370
+  },
+  {
+   "t": "ow.",
+   "at": 2.8,
+   "until": 3.7,
+   "y": 420,
+   "kind": "outline",
+   "size": 110,
+   "x": -300
+  },
+  {
+   "t": "ow.",
+   "at": 4.1,
+   "until": 5.0,
+   "y": 420,
+   "kind": "outline",
+   "size": 110,
+   "x": -300
+  },
+  {
+   "t": "ow.",
+   "at": 5.4,
+   "until": 6.9,
+   "y": 420,
+   "kind": "outline",
+   "size": 110,
+   "x": -300
+  }
+ ],
+ "music": {
+  "id": 82,
+  "from": 38.8,
+  "vol": 1,
+  "cut": [
+   [
+    1.9,
+    9
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 711,
+   "at": 1.75,
+   "vol": 0.5,
+   "dur": 2.2
+  },
+  {
+   "id": 1927,
+   "at": 5.0,
+   "vol": 0.3
+  }
+ ],
+ "caption": "Whoever invented stairs has never trained legs.\n\n#legday #doms #fitnesshumor #homeworkout #resistancebands\n\nVideo: Pexels"
+}

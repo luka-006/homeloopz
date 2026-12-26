@@ -1,0 +1,91 @@
+{
+ "scenes": [
+  {
+   "clip": "8836739",
+   "from": 2.35,
+   "dur": 2.5,
+   "speed": 1.15
+  },
+  {
+   "clip": "8836739",
+   "from": 5.1,
+   "dur": 2.0,
+   "speed": 1.1,
+   "zoom": 1.45,
+   "zx": 0.54,
+   "zy": 0.12
+  },
+  {
+   "clip": "8836739",
+   "from": 9.9,
+   "dur": 2.5,
+   "speed": 1.0,
+   "zoom": 1.9,
+   "zx": 0.55,
+   "zy": 0.08,
+   "shake": 6,
+   "push": 0.06
+  },
+  {
+   "clip": "8836739",
+   "from": 12.8,
+   "dur": 2.6,
+   "speed": 1.0
+  }
+ ],
+ "texts": [
+  {
+   "t": "trying my girlfriend's\nworkout band real quick",
+   "at": 0,
+   "until": 2.5,
+   "y": 1330
+  },
+  {
+   "t": "minute 1",
+   "at": 2.5,
+   "until": 4.5,
+   "y": 1240,
+   "kind": "outline",
+   "size": 84
+  },
+  {
+   "t": "why am I shaking",
+   "at": 4.5,
+   "until": 7.0,
+   "y": 990,
+   "kind": "outline",
+   "size": 84
+  },
+  {
+   "t": "she does this\nfor FUN??",
+   "at": 7.0,
+   "until": 12,
+   "y": 1330
+  }
+ ],
+ "music": {
+  "id": 858,
+  "from": 27.38,
+  "vol": 1,
+  "cut": [
+   [
+    7.0,
+    12
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 704,
+   "at": 6.9,
+   "vol": 0.5,
+   "dur": 0.8
+  },
+  {
+   "id": 1927,
+   "at": 8.0,
+   "vol": 0.35
+  }
+ ],
+ "caption": "respect, honestly\n\n#resistancebands #gymcouple #homeworkout #fitnesshumor #gymhumor\n\nVideo: MART PRODUCTION / Pexels"
+}

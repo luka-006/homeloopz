@@ -1,0 +1,134 @@
+{
+ "name": "my glutes",
+ "initial": "G",
+ "hook": "my glutes texting me\nthe morning after leg day",
+ "lines": [
+  {
+   "who": "them",
+   "t": "hey",
+   "at": 0
+  },
+  {
+   "who": "them",
+   "t": "we need to talk",
+   "at": 0
+  },
+  {
+   "who": "me",
+   "t": "?",
+   "at": 1.2
+  },
+  {
+   "who": "them",
+   "t": "you said 10 minutes",
+   "at": 2.5,
+   "typing": 0.8
+  },
+  {
+   "who": "me",
+   "t": "it WAS 10 minutes",
+   "at": 3.8
+  },
+  {
+   "who": "them",
+   "t": "you put the BAND on",
+   "at": 5.0,
+   "typing": 0.8
+  },
+  {
+   "who": "them",
+   "t": "the RED one",
+   "at": 6.0,
+   "typing": 0.6
+  },
+  {
+   "who": "me",
+   "t": "ok so stairs tomorrow?",
+   "at": 7.4
+  },
+  {
+   "who": "them",
+   "t": "no",
+   "at": 9.4,
+   "typing": 1.5
+  },
+  {
+   "who": "note",
+   "t": "my glutes silenced notifications",
+   "at": 10.3
+  }
+ ],
+ "hold": 1.7,
+ "music": {
+  "id": 1029,
+  "from": 9.87,
+  "vol": 0.62,
+  "cut": [
+   [
+    9.3,
+    13
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 2354,
+   "at": 0.02,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 2.5,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 5.0,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 6.0,
+   "vol": 0.5
+  },
+  {
+   "id": 2354,
+   "at": 9.4,
+   "vol": 0.5
+  },
+  {
+   "id": 2356,
+   "at": 1.2,
+   "vol": 0.4
+  },
+  {
+   "id": 2356,
+   "at": 3.8,
+   "vol": 0.4
+  },
+  {
+   "id": 2356,
+   "at": 7.4,
+   "vol": 0.4
+  },
+  {
+   "id": 2535,
+   "at": 0.75,
+   "vol": 0.2,
+   "dur": 0.42
+  },
+  {
+   "id": 2535,
+   "at": 2.9,
+   "vol": 0.2,
+   "dur": 0.85
+  },
+  {
+   "id": 2535,
+   "at": 6.45,
+   "vol": 0.2,
+   "dur": 0.9
+  }
+ ],
+ "caption": "they had one job\n\n#legday #glutes #fitnesshumor #homeworkout #resistancebands"
+}

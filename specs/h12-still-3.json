@@ -1,0 +1,65 @@
+{
+ "scenes": [
+  {
+   "clip": "8893507",
+   "from": 0,
+   "dur": 8.5,
+   "speed": 2.8
+  }
+ ],
+ "texts": [
+  {
+   "t": "10 squats. easy.",
+   "at": 0,
+   "until": 8.5,
+   "y": 205
+  },
+  {
+   "t": "1",
+   "at": 1.5,
+   "until": 3.05,
+   "y": 1500,
+   "kind": "outline",
+   "size": 130
+  },
+  {
+   "t": "2",
+   "at": 3.15,
+   "until": 4.65,
+   "y": 1500,
+   "kind": "outline",
+   "size": 130
+  },
+  {
+   "t": "3",
+   "at": 4.75,
+   "until": 6.2,
+   "y": 1500,
+   "kind": "outline",
+   "size": 130
+  },
+  {
+   "t": "3",
+   "at": 6.35,
+   "until": 7.2,
+   "y": 1500,
+   "kind": "outline",
+   "size": 130
+  },
+  {
+   "t": "why is it still 3",
+   "at": 7.2,
+   "until": 12,
+   "y": 1500,
+   "kind": "outline",
+   "size": 90
+  }
+ ],
+ "music": {
+  "id": 858,
+  "from": 27.38,
+  "vol": 1
+ },
+ "sfx": [],
+ "caption": "math works differently with a band on\n\n#squats #resistancebands #legday #homeworkout #fitnesshumor\n\nVideo: Jill Burrow / Pexels"
+}

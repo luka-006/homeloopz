@@ -1,0 +1,70 @@
+{
+ "scenes": [
+  {
+   "clip": "8893515",
+   "from": 0.4,
+   "dur": 2.4,
+   "speed": 1.5
+  },
+  {
+   "clip": "6326821",
+   "from": 4.9,
+   "dur": 2.4,
+   "speed": 1.0
+  },
+  {
+   "clip": "6326805",
+   "from": 0.8,
+   "dur": 2.2,
+   "speed": 1.6
+  },
+  {
+   "clip": "8893515",
+   "from": 4.0,
+   "dur": 2.4,
+   "speed": 1.5
+  }
+ ],
+ "texts": [
+  {
+   "t": "why your band\nkeeps rolling up",
+   "at": 0,
+   "until": 2.4,
+   "y": 1420
+  },
+  {
+   "t": "it sits too high.\ntwo fingers above the knee",
+   "at": 2.4,
+   "until": 4.8,
+   "y": 215,
+   "size": 58
+  },
+  {
+   "t": "over leggings,\nnot bare skin",
+   "at": 4.8,
+   "until": 7.0,
+   "y": 215
+  },
+  {
+   "t": "that's it. don't throw it out.",
+   "at": 7.0,
+   "until": 12,
+   "y": 1450,
+   "size": 58
+  }
+ ],
+ "marks": [
+  {
+   "at": 2.8,
+   "until": 4.8,
+   "d": "M 250 690 C 230 560, 820 540, 860 660 C 890 770, 330 800, 250 680"
+  }
+ ],
+ "music": {
+  "id": 1042,
+  "from": 37.55,
+  "vol": 1
+ },
+ "sfx": [],
+ "caption": "Flat bands grip fabric much better than skin. If it still rolls, go one level lighter.\n\n#resistancebands #workouttips #homeworkout #glutes #beginnerworkout\n\nVideos: Jill Burrow, Pavel Danilyuk / Pexels"
+}

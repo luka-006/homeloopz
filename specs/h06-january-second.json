@@ -1,0 +1,95 @@
+{
+ "scenes": [
+  {
+   "clip": "32166963",
+   "from": 4.3,
+   "dur": 2.3,
+   "speed": 1.45
+  },
+  {
+   "clip": "13696237",
+   "from": 2.0,
+   "dur": 2.0,
+   "speed": 1.35,
+   "zoom": 1.7,
+   "zx": 0.7,
+   "zy": 0.67
+  },
+  {
+   "clip": "8837213",
+   "from": 1.0,
+   "dur": 4.6,
+   "speed": 1.0
+  }
+ ],
+ "texts": [
+  {
+   "t": "the gym on\nJanuary 2nd",
+   "at": 0,
+   "until": 2.3,
+   "y": 235
+  },
+  {
+   "t": "the line for\nthe squat rack",
+   "at": 2.3,
+   "until": 4.3,
+   "y": 235
+  },
+  {
+   "t": "my living room on\nJanuary 2nd",
+   "at": 4.3,
+   "until": 6.6,
+   "y": 235
+  },
+  {
+   "t": "no line. no sheep.",
+   "at": 6.6,
+   "until": 12,
+   "y": 260
+  }
+ ],
+ "music": {
+  "id": 9,
+  "from": 23.43,
+  "vol": 0.8,
+  "cut": [
+   [
+    4.3,
+    12
+   ]
+  ]
+ },
+ "sfx": [
+  {
+   "id": 364,
+   "at": 0,
+   "vol": 0.4,
+   "dur": 4.3,
+   "from": 6
+  },
+  {
+   "id": 1741,
+   "at": 0.05,
+   "vol": 0.6
+  },
+  {
+   "id": 1741,
+   "at": 2.35,
+   "vol": 0.6
+  },
+  {
+   "id": 704,
+   "at": 4.18,
+   "vol": 0.45,
+   "dur": 0.7
+  },
+  {
+   "id": 2472,
+   "at": 4.6,
+   "vol": 0.5,
+   "dur": 4.3,
+   "from": 4
+  }
+ ],
+ "caption": "same leg day, fewer sheep\n\n#newyear #gymhumor #homeworkout #legday #resistancebands\n\nVideos: joodz, Hasan INCE, MART PRODUCTION / Pexels"
+}
