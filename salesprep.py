@@ -1,7 +1,7 @@
 # python3 salesprep.py   once per copy of the kit: makes the big files that s01-january needs from the small ones in jan/ and public/jan/
 #   public/jan/phone-cut.png   the phone alone, so that it can buzz on the rug
 #   public/jan/drop.mp4        the bands fall fast, land at 0.34 s, settle smoothly, then the sharp end picture
-import cv2,json,os,subprocess,numpy as np
+import cv2,json,os,subprocess,sys,numpy as np
 os.chdir(os.path.dirname(os.path.abspath(__file__))); O='public/jan/'
 Q=np.float32(json.load(open('jan/quads.json'))['phone']); W,H=1080,2360; T=cv2.getPerspectiveTransform(np.float32([[0,0],[W,0],[W,H],[0,H]]),Q)   # page size -> lit screen in the picture (corners from jan/quad.py)
 a=cv2.imread(O+'phone.jpg'); m=62; R=98+m; P=500; U=np.zeros((H+2*P,W+2*P),np.uint8); x0,y0,x1,y1=P-m,P-m,P+W+m,P+H+m   # m = black frame around the screen
@@ -16,12 +16,16 @@ def load(p):
         if not ok: return r
         r.append(f)
 D=load('jan/drop-raw.mp4'); S=load('jan/settle72.mp4'); E=cv2.imread('jan/end-ui.jpg'); L=.34; N=178
+sys.path.insert(0,'jan'); import unmix; M=unmix.tone(E); E=unmix.fix(E,100,M,2.4); C={}   # unmix.py keeps the green and the yellow band apart (the AI clip had joined them)
+def settled(i):
+    if i not in C: C[i]=unmix.fix(S[i],i,M,3.5 if i<40 else 2.4)
+    return C[i]
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x2560','-r','60','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-crf','13',O+'drop.mp4'],stdin=subprocess.PIPE)
 for n in range(N):
     t=n/60
     if t<L-1e-6: f=D[int(np.clip(round(8+t/L*18),8,25))]
     else:
-        f=S[min(len(S)-1,int(round((t-L)*72*1.2)))]; k=float(np.clip((t-1.25)/.35,0,1))
+        f=settled(min(len(S)-1,20+int(round((t-L)*72*1.2)))); k=float(np.clip((t-1.02)/.35,0,1))
         if k>0: f=cv2.addWeighted(E,k,f,1-k,0) if k<1 else E
     p.stdin.write(cv2.cvtColor(f,cv2.COLOR_BGR2RGB).tobytes())
 p.stdin.close(); p.wait(); print('drop.mp4',N,'frames')
