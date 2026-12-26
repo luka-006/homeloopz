@@ -114,8 +114,9 @@ const End: React.FC<{ p: any }> = ({ p }) => {
       <OffthreadVideo muted src={staticFile(`cut/${p.id}-end.mp4`)} style={{ position: 'absolute', width: '100%', height: '100%' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 236, ...up(k0) }}><div style={{ display: 'inline-block', background: '#fff', borderRadius: 20, padding: '24px 36px 22px', transform: 'rotate(-1.5deg)' }}><Img src={staticFile('jan/logo.png')} style={{ height: 78, display: 'block' }} /></div></div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 398, fontSize: 70, letterSpacing: -1.5, ...up(k0) }}>Starter kit</div>
-      <div style={{ position: 'absolute', left: 118, top: 520, width: 840, height: 500, transform: `rotate(-3.5deg) scale(${0.72 + 0.28 * k1})`, opacity: Math.min(1, k1 * 1.6), filter: 'drop-shadow(0 26px 34px rgba(0,0,0,.6))' }}>
-        <Img src={staticFile('jan/bag.png')} style={{ position: 'absolute', right: -6, top: 18, width: 322, transform: `translateX(${(1 - k1) * -120}px) rotate(7deg)`, filter: 'brightness(1.28)' }} />
+      <div style={{ position: 'absolute', left: -60, top: 380, width: 1200, height: 780, background: 'radial-gradient(closest-side, rgba(255,240,214,.62), rgba(255,240,214,.3) 55%, rgba(255,240,214,0))', opacity: Math.min(1, k1) }} />{/* light behind the kit, so the black bag and its cord stand out */}
+      <div style={{ position: 'absolute', left: 84, top: 520, width: 840, height: 500, transform: `rotate(-3.5deg) scale(${0.72 + 0.28 * k1})`, opacity: Math.min(1, k1 * 1.6), filter: 'drop-shadow(0 26px 34px rgba(0,0,0,.6))' }}>
+        <Img src={staticFile('jan/bag.png')} style={{ position: 'absolute', right: -52, top: 8, width: 344, transform: `translateX(${(1 - k1) * -120}px) rotate(6deg) scaleX(-1)`, filter: 'brightness(1.45)' }} />
         {[4, 3, 2, 1, 0].map((b, i) => { const q = a(S.at + 0.1 + i * 0.045, 13); return <Img key={b} src={staticFile(`jan/b${b}.png`)} style={{ position: 'absolute', left: 0, top: i * 97, width: 560, height: 92, transform: `translateX(${(1 - q) * -700}px)` }} />; })}
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1044, fontSize: 47, letterSpacing: -0.8, ...up(a(S.at + 0.3)) }}>5 bands, bag, 30-day plan</div>
